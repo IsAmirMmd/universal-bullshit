@@ -17,3 +17,4 @@
 | درس | گزارش |
 | --- | --- |
 | آز FPGA | [ALU سه‌بیتی](https://isamirmmd.github.io/universal-bullshit/FPGA-Lab/hw3_40130112106/alu3_report.html) ([PDF](https://isamirmmd.github.io/universal-bullshit/FPGA-Lab/hw3_40130112106/alu3_report.pdf)) |
+| ریزپردازنده | [تمرین ۱: تحلیل خط‌به‌خط کدهای 8086](Small-Proccesor/hw1_40130112106/) |
