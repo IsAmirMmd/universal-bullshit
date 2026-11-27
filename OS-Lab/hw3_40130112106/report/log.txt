@@ -1,0 +1,9 @@
+2026-11-27 21:30:01 INFO  server started on port 8080
+2026-11-27 21:30:05 error disk /dev/sdb not found
+2026-11-27 21:31:12 INFO  user amir logged in
+2026-11-27 21:32:40 WARN  memory usage above 80%
+2026-11-27 21:33:15 error connection to database timed out
+2026-11-27 21:34:02 INFO  GET /api/users 200
+2026-11-27 21:35:33 ERROR permission denied: /etc/shadow
+2026-11-27 21:36:10 error failed to write cache file
+2026-11-27 21:37:00 INFO  server shutting down

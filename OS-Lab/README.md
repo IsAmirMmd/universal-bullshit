@@ -7,3 +7,6 @@
 - پوشه‌ی [`hw2_40130112106`](hw2_40130112106/): تمرین جلسه‌ی دوم، فراخوانی‌های سیستمی مدیریت فرآیند (`fork`، `exec`، `wait`، Zombie و Orphan)
   - فایل [`answers.md`](hw2_40130112106/answers.md): پاسخ تمرین‌ها و نتیجه‌گیری
   - فایل‌های `ex1_hello.c` تا `ex4_minishell.c`: کد کامل هر تمرین
+- پوشه‌ی [`hw3_40130112106`](hw3_40130112106/): تمرین فایل سوم، ارتباط بین فرآیندها با Unnamed Pipe و FIFO و افزودن Pipe به minishell
+  - فایل [`report.pdf`](hw3_40130112106/report/report.pdf): گزارش کامل با کد و خروجی هر تمرین
+  - فایل‌های `ex1_square.c`، `ex2_grep_wc.c`، `sender.c`، `receiver.c` و `ex4_minishell.c`: کد کامل تمرین‌ها

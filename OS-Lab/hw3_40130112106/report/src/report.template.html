@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8">
+<title>تمرین فایل سوم</title>
+<style>
+  @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Bold.ttf"); font-weight: 700; }
+
+  @page { size: A4; margin: 2cm 2cm 1.8cm; }
+
+  html { background: #fff; }
+  body {
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.9;
+    color: #111;
+    max-width: 17cm;
+    margin: 0 auto;
+    padding: 1.5cm 0;
+  }
+  @media print { body { padding: 0; max-width: none; } }
+
+  header { text-align: center; margin-bottom: 1.4em; padding-bottom: 1em; border-bottom: 1px solid #999; }
+  header h1 { font-size: 17pt; margin: 0 0 .2em; line-height: 1.5; }
+  header .sub { font-size: 12.5pt; margin: 0 0 .5em; }
+  header .meta { font-size: 10.5pt; color: #333; margin: 0; }
+
+  h2 { font-size: 14pt; margin: 1.6em 0 .4em; line-height: 1.5; }
+  h3 { font-size: 11.5pt; margin: 1.1em 0 .3em; line-height: 1.5; }
+  h2, h3 { break-after: avoid; }
+  p { margin: 0 0 .7em; text-align: justify; orphans: 2; widows: 2; }
+
+  code, .ltr {
+    direction: ltr; unicode-bidi: isolate;
+    font-family: "Vazirmatn", Tahoma, sans-serif; font-size: 1em;
+  }
+  pre {
+    direction: ltr; text-align: left;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    font-size: 8.6pt; line-height: 1.42;
+    background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px;
+    padding: .7em .9em; margin: .3em 0 1em;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre { orphans: 8; widows: 4; }
+  pre code { font-size: inherit; white-space: inherit; }
+  p code, h3 code { white-space: nowrap; }
+
+  figure { margin: .8em 0 1.1em; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; width: 88%; }
+  figure.tree img { width: 58%; }
+
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>تمرین فایل سوم</h1>
+  <p class="meta">امیرمحمد لطفی پور، شماره‌ی دانشجویی: <span class="ltr">40130112106</span></p>
+</header>
+
+<!-- ───────────── 1 ───────────── -->
+<h2>تمرین 1: ارتباط دوطرفه با دو Unnamed Pipe</h2>
+
+<p>آرایه‌ی <code>p2c</code> مسیر Parent به Child و آرایه‌ی <code>c2p</code> مسیر Child به Parent است. هر فرآیند سرهایی را که استفاده نمی‌کند همان ابتدا می‌بندد.</p>
+
+<pre><code>{{ex1_square.c}}</code></pre>
+
+<figure>
+  <img src="img/term_square.png" alt="اجرای تمرین 1">
+</figure>
+
+<!-- ───────────── 2 ───────────── -->
+<h2 class="page-break">تمرین 2: شبیه‌سازی <code>grep "error" &lt; log.txt | wc -l</code></h2>
+
+<pre><code>{{ex2_grep_wc.c}}</code></pre>
+
+<p>فرزند اول <code>log.txt</code> را باز می‌کند، آن را با <code>dup2()</code> روی stdin و Write End را روی stdout می‌گذارد و <code>grep</code> را اجرا می‌کند. فرزند دوم Read End را روی stdin می‌گذارد و <code>wc -l</code> را اجرا می‌کند. والد باید هر دو سر Pipe را ببندد، وگرنه <code>wc</code> هیچ‌وقت EOF نمی‌بیند. خروجی برنامه با خروجی خود bash یکی است.</p>
+
+<figure>
+  <img src="img/term_grep_wc.png" alt="اجرای تمرین 2">
+</figure>
+
+<!-- ───────────── 3 ───────────── -->
+<h2 class="page-break">تمرین 3: ارتباط دو فرآیند غیرخویشاوند با FIFO</h2>
+
+<h3><code>sender.c</code></h3>
+<pre><code>{{sender.c}}</code></pre>
+
+<h3><code>receiver.c</code></h3>
+<pre><code>{{receiver.c}}</code></pre>
+
+<h3>اجرای همزمان</h3>
+<pre><code>gcc -Wall -g sender.c -o sender
+gcc -Wall -g receiver.c -o receiver
+
+# Terminal 1
+./receiver
+
+# Terminal 2
+./sender</code></pre>
+
+<figure>
+  <img src="img/term_fifo.png" alt="اجرای sender و receiver">
+</figure>
+
+<p>هر برنامه که زودتر اجرا شود در <code>open()</code> منتظر می‌ماند تا طرف دیگر FIFO را باز کند. پیام‌ها هر دو ثانیه می‌رسند. بعد از پیام دهم، <code>sender</code> با <code>close()</code> سر نوشتن را می‌بندد، <code>read()</code> در <code>receiver</code> مقدار 0 برمی‌گرداند و <code>receiver</code> پس از چاپ EOF فایل FIFO را با <code>unlink()</code> حذف می‌کند.</p>
+
+<!-- ───────────── 4 ───────────── -->
+<h2 class="page-break">تمرین 4: افزودن Pipe به minishell</h2>
+
+<p>بخش اضافه‌شده به minishell جلسه‌ی دوم:</p>
+
+<pre><code>static int parse_args(char *line, char **args) {
+    int argc = 0;
+    char *token = strtok(line, " \t");
+    while (token != NULL &amp;&amp; argc &lt; MAX_ARGS - 1) {
+        args[argc++] = token;
+        token = strtok(NULL, " \t");
+    }
+    args[argc] = NULL;
+    return argc;
+}
+
+static void run_pipe(char *left, char *right) {
+    char *args1[MAX_ARGS], *args2[MAX_ARGS];
+
+    if (parse_args(left, args1) == 0 || parse_args(right, args2) == 0) {
+        fprintf(stderr, "mysh: syntax error near '|'\n");
+        return;
+    }
+
+    int fd[2];
+    if (pipe(fd) == -1) {
+        perror("pipe");
+        return;
+    }
+
+    pid_t p1 = fork();
+    if (p1 == 0) {
+        dup2(fd[1], STDOUT_FILENO);
+        close(fd[0]);
+        close(fd[1]);
+        execvp(args1[0], args1);
+        perror("execvp");
+        _exit(127);
+    }
+
+    pid_t p2 = fork();
+    if (p2 == 0) {
+        dup2(fd[0], STDIN_FILENO);
+        close(fd[0]);
+        close(fd[1]);
+        execvp(args2[0], args2);
+        perror("execvp");
+        _exit(127);
+    }
+
+    close(fd[0]);
+    close(fd[1]);
+    if (p1 &lt; 0 || p2 &lt; 0)
+        perror("fork");
+    if (p1 &gt; 0)
+        waitpid(p1, NULL, 0);
+    if (p2 &gt; 0)
+        waitpid(p2, NULL, 0);
+}
+
+/* in main(), right after reading the line: */
+        char *bar = strchr(input, '|');
+        if (bar != NULL) {
+            *bar = '\0';
+            run_pipe(input, bar + 1);
+            continue;
+        }
+
+        int argc = parse_args(input, args);</code></pre>
+
+<p>خط ورودی در محل <code>|</code> به دو بخش تقسیم می‌شود. stdout فرزند اول به Write End و stdin فرزند دوم به Read End وصل می‌شود و Shell پس از بستن هر دو سر، برای هر دو فرزند <code>waitpid()</code> انجام می‌دهد.</p>
+
+<figure>
+  <img src="img/term_minishell_pipe.png" alt="اجرای minishell با Pipe">
+</figure>
+
+<!-- ───────────── 5 ───────────── -->
+<h2>نتیجه‌گیری</h2>
+
+<p>Unnamed Pipe نام و فایلی در سیستم فایل ندارد و فقط از راه Descriptorهایی که با <code>fork()</code> به ارث می‌رسند در دسترس است، پس فقط بین فرآیندهای خویشاوند کار می‌کند و با بسته شدن همه‌ی سرها از بین می‌رود. کاربرد اصلی آن Pipeline در Shell و ارتباط والد و فرزند است. FIFO یک فایل خاص در سیستم فایل است که با <code>mkfifo()</code> ساخته می‌شود؛ هر دو فرآیندی که نام آن را بدانند، حتی بدون رابطه‌ی خویشاوندی، می‌توانند از آن استفاده کنند و تا وقتی <code>unlink()</code> نشود باقی می‌ماند. هر دو یک‌طرفه‌اند و برای ارتباط دوطرفه به دو کانال نیاز است.</p>
+
+<p>مهم‌ترین چالش پیاده‌سازی بستن Descriptorهای اضافه بود: اگر حتی یک Write End باز بماند، خواننده هیچ‌وقت EOF نمی‌بیند و برنامه گیر می‌کند. در FIFO باید مسدود شدن <code>open()</code> تا آمدن طرف مقابل، بررسی مقدار 0 از <code>read()</code> به‌عنوان EOF و حذف فایل در پایان را در نظر گرفت. در minishell هم ترتیب <code>dup2()</code> و بستن سرها پیش از <code>exec()</code> و انتظار برای هر دو فرزند اهمیت داشت.</p>
+
+</body>
+</html>
