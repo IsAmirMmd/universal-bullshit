@@ -10,6 +10,7 @@
 | آز سیستم‌عامل | [`OS-Lab`](OS-Lab/) |
 | آز FPGA | [`FPGA-Lab`](FPGA-Lab/) |
 | بینایی کامپیوتر | [`Computer-vision`](Computer-vision/) |
+| ریزپردازنده | [`Small-Proccesor`](Small-Proccesor/) |
 
 ## گزارش‌ها
 
