@@ -69,6 +69,7 @@ details .ans{background:#effaf3;border:1px solid #c5e8d1;border-radius:10px;padd
 @media print{nav,.tools{display:none}}
 </style>
 <style>.fb.mm{direction:ltr;text-align:center;font-size:18px;display:block}.fb.mm .row{margin:6px 0;display:block}.fb.mm math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12em;direction:ltr}.fb.mm .pt{direction:rtl;unicode-bidi:isolate;font-family:"Vazirmatn",Tahoma,sans-serif;font-size:14.5px;margin:0 10px;display:inline-block}</style>
+<style>.pg{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:12px;font-weight:700;color:#2f7d4f;background:#e6f5ec;border-radius:8px;padding:0 6px;margin-inline-start:6px;white-space:nowrap}h3 .pg{font-size:13px}</style>
 </head>
 <body>
 <div class="layout">
@@ -1047,6 +1048,11 @@ MLP: چندلایه با فعال‌ساز غیرخطی مشتق‌پذیر، پ
 (function(){
   var main=document.getElementById('main'), body=document.getElementById('tocBody');
   var html='', n=0;
+  /* progress: cumulative text-length share of lecture topics (quiz review / question bank excluded) */
+  var pct=new Map(), tot=0, acc=0;
+  var lec=Array.prototype.filter.call(document.querySelectorAll('section.session'),function(x){return x.id!=='quizrev'&&x.id!=='bank'});
+  lec.forEach(function(sec){sec.querySelectorAll('.topic').forEach(function(t){tot+=t.textContent.length})});
+  lec.forEach(function(sec){sec.querySelectorAll('.topic').forEach(function(t){acc+=t.textContent.length;pct.set(t,Math.round(acc/tot*100))})});
   document.querySelectorAll('section.session').forEach(function(sec){
     var h=sec.querySelector('h2'); var sid=sec.id||('ses'+(++n)); sec.id=sid;
     html+='<div class="ses"><a href="#'+sid+'" class="s3 s2">'+h.textContent.split('–')[0].trim()+' – '+(sec.dataset.title.split('–')[1]||sec.dataset.title).trim()+'</a></div>';
@@ -1054,7 +1060,9 @@ MLP: چندلایه با فعال‌ساز غیرخطی مشتق‌پذیر، پ
       var id=sid+'-t'+i; t.id=id;
       var cls=t.classList.contains('s3')?'s3':(t.classList.contains('s2')?'s2':'');
       var stars=cls==='s3'?'★★★':(cls==='s2'?'★★':'');
-      html+='<a href="#'+id+'" class="'+cls+'">'+t.dataset.t+(stars?'<span class="bs">'+stars+'</span>':'')+'</a>';
+      var pc=pct.has(t)?'<span class="pg">('+pct.get(t)+'%)</span>':'';
+      html+='<a href="#'+id+'" class="'+cls+'">'+t.dataset.t+(stars?'<span class="bs">'+stars+'</span>':'')+pc+'</a>';
+      var h3=t.querySelector('h3'); if(h3&&pc&&!h3.querySelector('.pg')){h3.insertAdjacentHTML('beforeend',' '+pc)}
     });
   });
   body.innerHTML=html;
