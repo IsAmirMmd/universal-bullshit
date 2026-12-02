@@ -142,8 +142,7 @@ para('هر پنج روش به برازش نزدیک بیشینه می‌رسند
 
 
 para('کد برنامه (ga.py)', bold=True)
-for line in open(os.path.join(HERE, 'ga.py'), encoding='utf-8').read().rstrip().split('
-'):
+for line in open(os.path.join(HERE, 'ga.py'), encoding='utf-8').read().rstrip().splitlines():
     p = para(line, ltr=True)
     p.paragraph_format.space_after = Pt(0)
     for r in p.runs:
