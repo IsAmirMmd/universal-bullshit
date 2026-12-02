@@ -61,12 +61,6 @@ def trace_block(name, ch):
             f'<p class="ltr"><small>{moves}</small></p>')
 
 
-def table(rows, runs):
-    return ''.join(f'<tr><td class="ltr">{n}</td><td>{fa(s)} از {fa(runs)}</td>'
-                   f'<td>{"—" if g is None else fa(f"{g:.1f}")}</td><td>{fa(f"{m:.1f}")}</td></tr>'
-                   for n, s, g, m in rows)
-
-
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     G, RUNS = 100, 30
@@ -87,8 +81,8 @@ def main():
         'BEST': ''.join(best), 'BF': fa(bf), 'FMAX': fa(FMAX), 'DMAX': fa(DMAX),
         'NGEN': fa(len(hb) - 1), 'TSTEPS': fa(tsteps),
         'MAIN_CHART': main_chart, 'HAND': ''.join(trace_block(n, c) for n, c in hand),
-        'Q7_CHART': line_chart(q7, 'generation', 'mean best fitness (30 runs)'), 'Q7_TAB': table(r7, RUNS),
-        'Q8_CHART': line_chart(q8, 'generation', 'mean best fitness (30 runs)'), 'Q8_TAB': table(r8, RUNS),
+        'Q7_CHART': line_chart(q7, 'generation', 'mean best fitness (30 runs)'),
+        'Q8_CHART': line_chart(q8, 'generation', 'mean best fitness (30 runs)'),
         'CODE': html.escape(open(os.path.join(here, 'ga.py'), encoding='utf-8').read()),
         'L': fa(L), 'RUNS': fa(RUNS), 'G': fa(G),
     }
