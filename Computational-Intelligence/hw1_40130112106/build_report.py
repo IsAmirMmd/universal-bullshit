@@ -40,23 +40,6 @@ def line_chart(series, xlabel, ylabel, w=720, h=380):
     return '\n'.join(s)
 
 
-def grid_svg(path=None, cell=36):
-    w, h = C * cell, R * cell
-    s = [f'<svg viewBox="0 0 {w} {h}" width="{w}" class="grid" xmlns="http://www.w3.org/2000/svg">']
-    for r in range(R):
-        for c in range(C):
-            fill = '#333' if (r, c) in WALL else '#fff'
-            s.append(f'<rect x="{c*cell}" y="{r*cell}" width="{cell}" height="{cell}" fill="{fill}" stroke="#bbb"/>')
-    if path:
-        pts = ' '.join(f'{c*cell+cell/2},{r*cell+cell/2}' for r, c in path)
-        s.append(f'<polyline fill="none" stroke="#e4572e" stroke-width="4" stroke-linejoin="round" points="{pts}"/>')
-    for (r, c), t, col in ((START, 'S', '#17bebb'), (GOAL, 'G', '#76b041')):
-        s.append(f'<circle cx="{c*cell+cell/2}" cy="{r*cell+cell/2}" r="{cell/2-4}" fill="{col}"/>'
-                 f'<text x="{c*cell+cell/2}" y="{r*cell+cell/2+5}" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">{t}</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
-
-
 def fa(x):
     return str(x).translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
 
@@ -64,24 +47,18 @@ def fa(x):
 def trace_block(name, ch):
     pos, invalid, t, path = simulate(ch)
     f, d = fitness(ch), DIST[pos]
-    rows = []
-    for i in range(len(path) - 1):
-        a, b = path[i], path[i + 1]
-        res = 'حرکت' if a != b else 'برخورد، می‌ماند'
-        rows.append(f'<tr><td>{i+1}</td><td>{ch[i]}</td><td>{a}</td><td>{b}</td><td>{res}</td></tr>')
     if t is None:
         calc = f'10×({DMAX}−{d}) − {invalid} = {f}'
         reach = 'خیر'
     else:
         calc = f'10×({DMAX}−0) − {invalid} + 100 + 5×({L}−{t}) = {f}'
         reach = f'بله، در گام {fa(t)}'
+    moves = ' '.join(f'{a}→{b}' for a, b in zip(path, path[1:]))
     return (f'<h4>کروموزوم {name}</h4><p class="ltr"><code>{ch}</code></p>'
-            f'<div class="two">{grid_svg(path)}<div>'
-            f'<p>موقعیت نهایی: <b class="ltr">{pos}</b><br>فاصلهٔ مسیر تا هدف: <b>{fa(d)}</b><br>'
-            f'برخورد با مانع یا دیوار: <b>{fa(invalid)}</b><br>رسیدن به هدف: <b>{reach}</b></p>'
-            f'<p>برازش: <b class="ltr">{calc}</b></p></div></div>'
-            f'<details><summary>جدول گام‌به‌گام</summary><table class="ltr"><tr><th>گام</th><th>ژن</th><th>از</th><th>به</th><th>نتیجه</th></tr>'
-            + ''.join(rows) + '</table></details>')
+            f'<p>موقعیت نهایی: <b class="ltr">{pos}</b>، فاصلهٔ مسیر تا هدف: <b>{fa(d)}</b>، '
+            f'برخورد: <b>{fa(invalid)}</b>، رسیدن به هدف: <b>{reach}</b></p>'
+            f'<p>برازش: <b class="ltr">{calc}</b></p>'
+            f'<p class="ltr"><small>{moves}</small></p>')
 
 
 def table(rows, runs):
@@ -107,8 +84,8 @@ def main():
             ('C', 'UULLUULLUULLUULLUULLUULLUULLUU')]
 
     rep = {
-        'GRID': grid_svg(), 'BEST': ''.join(best), 'BF': fa(bf), 'FMAX': fa(FMAX), 'DMAX': fa(DMAX),
-        'BEST_GRID': grid_svg(bpath), 'NGEN': fa(len(hb) - 1), 'TSTEPS': fa(tsteps),
+        'BEST': ''.join(best), 'BF': fa(bf), 'FMAX': fa(FMAX), 'DMAX': fa(DMAX),
+        'NGEN': fa(len(hb) - 1), 'TSTEPS': fa(tsteps),
         'MAIN_CHART': main_chart, 'HAND': ''.join(trace_block(n, c) for n, c in hand),
         'Q7_CHART': line_chart(q7, 'generation', 'mean best fitness (30 runs)'), 'Q7_TAB': table(r7, RUNS),
         'Q8_CHART': line_chart(q8, 'generation', 'mean best fitness (30 runs)'), 'Q8_TAB': table(r8, RUNS),
