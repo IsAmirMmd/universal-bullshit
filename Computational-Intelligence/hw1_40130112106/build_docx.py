@@ -38,6 +38,9 @@ rpr.append(szcs)
 def para(text, ltr=False, bold=False):
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(6)
+    if bold:
+        p.paragraph_format.keep_with_next = True
+        p.paragraph_format.keep_together = True
     if not ltr:
         p._p.get_or_add_pPr().append(OxmlElement('w:bidi'))
     r = p.add_run(text)
