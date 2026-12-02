@@ -140,6 +140,15 @@ pic(c8)
 para('تعداد اجراهای موفق: ' + summ(r8) + '.')
 para('هر پنج روش به برازش نزدیک بیشینه می‌رسند و تفاوتشان کم است. با ۳۰ اجرا اختلاف ۲۰ تا ۲۵ موفقیت در حد نوسان آماری است و نمی‌شود برندهٔ قاطعی اعلام کرد. روش‌های با فشار انتخاب بیشتر (برش و رتبه‌ای) زودتر به جواب می‌رسند ولی خطر همگرایی زودرس دارند. در این مسئله چون برازش با شیب ملایم بالا می‌رود، رولت هم خوب عمل کرد.')
 
+
+para('کد برنامه (ga.py)', bold=True)
+for line in open(os.path.join(HERE, 'ga.py'), encoding='utf-8').read().rstrip().split('
+'):
+    p = para(line, ltr=True)
+    p.paragraph_format.space_after = Pt(0)
+    for r in p.runs:
+        r.font.size = Pt(8.5)
+
 doc.save(os.path.join(HERE, 'hw1.docx'))
 print('saved; main run', len(hb) - 1, bf, tsteps)
 print(r7)
