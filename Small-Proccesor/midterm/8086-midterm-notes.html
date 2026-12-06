@@ -74,7 +74,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:30px}
 section.sec{padding:16px 12px}}
 @media print{body{background:#fff}.wrap{max-width:none;padding:0}section.sec{break-inside:auto;border:0;padding:0}
 .codebox,.purpose,.calc{break-inside:avoid}}
-</style></head><body><div class="wrap"><header class="hero"><h1>جزوه‌ی میان‌ترم ریزپردازنده 8086: تحلیل کد، مکمل‌ها و مرجع دستورها</h1><p>تحلیل خط‌به‌خط کدهای اسمبلی، روش‌های مکمل 1 و 2 و n، و ساخت عدد باینری علامت‌دار؛ بر پایه‌ی PDFهای درس و فایل <code style="background:rgba(255,255,255,.2);color:#fff;border-color:transparent">8086_basics.asm</code></p><div class="chips"><span>معماری 8086</span><span>مکمل‌ها</span><span>مرجع دستورها</span><span>تحلیل کد</span><span>حل تمرین</span></div></header><nav class="toc"><h2>فهرست مطالب</h2><ol><li><a href="#arch">معماری و ثبات‌های 8086</a></li><li><a href="#flags">ثبات پرچم‌ها</a></li><li><a href="#numbers">مبناها، واحدها و ثابت‌ها</a></li><li><a href="#compl">مکمل 1، مکمل 2، مکمل n و عدد علامت‌دار</a></li><li><a href="#ref">مرجع دستورهای 8086</a></li><li><a href="#basics">تحلیل فایل <bdi dir="ltr">8086_basics.asm</bdi></a></li><li><a href="#classhw">تحلیل کد تمرین اسمبلی (بخش اول)</a></li><li><a href="#book">مثال‌های کتاب: پرش، حلقه و پورت</a></li><li><a href="#jumps">مثال‌های جزوه‌ی پرش‌ها (<bdi dir="ltr">8086_Jumps</bdi>)</a></li><li><a href="#ex">حل تمرین برنامه‌نویسی (سؤال 3 تا 6)</a></li><li><a href="#cheat">روش تحلیل و برگه‌ی تقلب</a></li></ol></nav><section class="sec" id="arch"><h2>1. معماری و ثبات‌های 8086</h2><p>ریزپردازنده‌ی 8086 در سال 1978 توسط اینتل عرضه شد. ثبات‌ها و گذرگاه داده‌ی آن
+</style></head><body><div class="wrap"><header class="hero"><h1>جزوه‌ی میان‌ترم ریزپردازنده 8086: تحلیل کد، مکمل‌ها و مرجع دستورها</h1><p>تحلیل خط‌به‌خط کدهای اسمبلی، روش‌های مکمل 1 و 2 و n، و ساخت عدد باینری علامت‌دار؛ بر پایه‌ی PDFهای درس و فایل <code style="background:rgba(255,255,255,.2);color:#fff;border-color:transparent">8086_basics.asm</code></p><div class="chips"><span>معماری 8086</span><span>مکمل‌ها</span><span>مرجع دستورها</span><span>تحلیل کد</span><span>حل تمرین</span></div></header><nav class="toc"><h2>فهرست مطالب</h2><ol><li><a href="#arch">معماری و ثبات‌های 8086</a></li><li><a href="#flags">ثبات پرچم‌ها</a></li><li><a href="#numbers">مبناها، واحدها و ثابت‌ها</a></li><li><a href="#compl">مکمل 1، مکمل 2، مکمل n و عدد علامت‌دار</a></li><li><a href="#ref">مرجع دستورهای 8086</a></li><li><a href="#basics">تحلیل فایل <bdi dir="ltr">8086_basics.asm</bdi></a></li><li><a href="#classhw">تحلیل کد تمرین اسمبلی (بخش اول)</a></li><li><a href="#hw1">تمرین hw1: هفت قطعه‌کد و پاسخ‌ها</a></li><li><a href="#book">مثال‌های کتاب: پرش، حلقه و پورت</a></li><li><a href="#jumps">مثال‌های جزوه‌ی پرش‌ها (<bdi dir="ltr">8086_Jumps</bdi>)</a></li><li><a href="#ex">حل تمرین برنامه‌نویسی (سؤال 3 تا 6)</a></li><li><a href="#cheat">روش تحلیل و برگه‌ی تقلب</a></li></ol></nav><section class="sec" id="arch"><h2>1. معماری و ثبات‌های 8086</h2><p>ریزپردازنده‌ی 8086 در سال 1978 توسط اینتل عرضه شد. ثبات‌ها و گذرگاه داده‌ی آن
 <b>16 بیتی</b> است، ولی گذرگاه آدرس آن <b>20 بیتی</b> است؛ پس می‌تواند
 <code>2^20 = 1048576</code> بایت (یک مگابایت) حافظه را آدرس‌دهی کند.</p><h3>دو واحد داخلی: EU و BIU</h3><div class="tw"><table class=""><thead><tr><th>واحد</th><th>کار اصلی</th><th>اجزای آن</th></tr></thead><tbody>
 <tr><td><b>EU</b> (واحد اجرا)</td><td>اجرای دستورها؛ دستور را از صف BIU برمی‌دارد و اجرا می‌کند.</td><td>ALU، ثبات‌های عمومی، ثبات پرچم‌ها</td></tr>
@@ -451,7 +451,180 @@ for (bx = 2; bx &lt;= 7; bx++) {
     for (cx = bx; cx != 0; cx--) ax += dx;   // ax = dx * bx
 }</div>
 <p><b>نتیجه‌ی نهایی:</b> <code>AX = 5040</code> (برابر <code>7!</code>)</p>
-</div></section><section class="sec" id="book"><h2>8. مثال‌های کتاب: پرش، حلقه و پورت</h2><p>نمونه‌برنامه‌های فصل «دستورهای پرش و حلقه» از فایل <code>Assembly Language.pdf</code> (صفحه‌های 378 تا 414).
+</div></section><section class="sec" id="hw1"><h2>8. تمرین hw1: هفت قطعه‌کد و پاسخ‌ها</h2><p>هفت قطعه‌کدی که در تمرین اول (<code>hw1_40130112106</code>) داده شده بود، هر کدام با تحلیل خط‌به‌خط، جدول ردیابی
+مقدارها و جواب نهایی. جواب هر قطعه در کادر سبز آخرش آمده است.</p><h3>قطعه 1: فاکتوریلِ فاکتوریل</h3><div class="codebox">
+<div class="cap">قطعه 1</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">MOV AH, 00</td><td>AH را صفر می‌کند تا AX فقط مقدار AL را داشته باشد.</td><td class="s">AH=00h</td></tr>
+<tr class=""><td class="n">2</td><td class="i">MOV AL, 03</td><td>AL را 3 می‌کند.</td><td class="s">AL=03h ، AX=0003h</td></tr>
+<tr class=""><td class="n">3</td><td class="i">MOV BL, AL</td><td>AL را در BL کپی می‌کند (BL شمارنده‌ی ضریب است).</td><td class="s">BL=03h</td></tr>
+<tr class=""><td class="n">4</td><td class="i">FL: DEC BL</td><td>برچسب FL؛ BL را یکی کم می‌کند.</td><td class="s">BL=BL−1 ، ZF/SF به‌روز</td></tr>
+<tr class=""><td class="n">5</td><td class="i">MUL BL</td><td>AL×BL را حساب می‌کند و در AX می‌گذارد (ضرب بدون علامت 8 بیتی).</td><td class="s">AX = AL×BL</td></tr>
+<tr class=""><td class="n">6</td><td class="i">MOV CL, BL</td><td>BL را در CL کپی می‌کند تا با 1 مقایسه شود.</td><td class="s">CL=BL</td></tr>
+<tr class=""><td class="n">7</td><td class="i">CMP CL, 01</td><td>CL−1 را برای پرچم‌ها حساب می‌کند.</td><td class="s">ZF=1 اگر CL=1</td></tr>
+<tr class=""><td class="n">8</td><td class="i">JNZ FL</td><td>اگر CL برابر 1 نیست (ZF=0) به FL برمی‌گردد.</td><td class="s">تا BL=1 تکرار</td></tr>
+<tr class=""><td class="n">9</td><td class="i">MOV CX, AX</td><td>حاصل‌ضرب (3!=6) را در CX می‌گذارد.</td><td class="s">CX=0006h</td></tr>
+<tr class=""><td class="n">10</td><td class="i">MOV DX, 0000</td><td>DX را صفر می‌کند (بخش بالای حاصل‌ضرب 32 بیتی).</td><td class="s">DX=0</td></tr>
+<tr class=""><td class="n">11</td><td class="i">DEC CX</td><td>CX را یکی کم می‌کند؛ ضریب‌ها از 5 شروع می‌شوند.</td><td class="s">CX=0005h</td></tr>
+<tr class=""><td class="n">12</td><td class="i">GL: MUL CX</td><td>برچسب GL؛ AX×CX را حساب می‌کند و در DX:AX می‌گذارد (ضرب 16 بیتی).</td><td class="s">DX:AX = AX×CX</td></tr>
+<tr class=""><td class="n">13</td><td class="i">LOOP GL</td><td>CX را یکی کم می‌کند؛ اگر 0 نشده به GL برمی‌گردد.</td><td class="s">تا CX=0</td></tr>
+</tbody></table></div></div><h4>ردیابی حلقه‌ی اول (محاسبه‌ی 3!)</h4><div class="tw"><table class=""><thead><tr><th>دور</th><th>BL پس از DEC</th><th>AX=AL×BL</th><th>CL=BL</th><th>CL=1 ؟</th></tr></thead><tbody>
+<tr><td>1</td><td>2</td><td>3×2 = 6</td><td>2</td><td>نه، برمی‌گردد</td></tr>
+<tr><td>2</td><td>1</td><td>6×1 = 6</td><td>1</td><td>بله، خارج می‌شود</td></tr>
+</tbody></table></div><h4>ردیابی حلقه‌ی دوم (محاسبه‌ی 6!)</h4><div class="tw"><table class=""><thead><tr><th>دور</th><th>CX هنگام MUL</th><th>AX قبل</th><th>AX بعد (DX:AX)</th><th>CX پس از LOOP</th></tr></thead><tbody>
+<tr><td>1</td><td>5</td><td>6</td><td>30</td><td>4</td></tr>
+<tr><td>2</td><td>4</td><td>30</td><td>120</td><td>3</td></tr>
+<tr><td>3</td><td>3</td><td>120</td><td>360</td><td>2</td></tr>
+<tr><td>4</td><td>2</td><td>360</td><td>720</td><td>1</td></tr>
+<tr><td>5</td><td>1</td><td>720</td><td>720</td><td>0 (پایان)</td></tr>
+</tbody></table></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>حلقه‌ی اول <b>3!</b> را می‌سازد: AL را در 2 و بعد در 1 ضرب می‌کند (BL از 3 به پایین می‌شمارد) و AX=6 می‌شود.
+حلقه‌ی دوم همان 6 را در 5، 4، 3، 2، 1 ضرب می‌کند، یعنی <b>6!</b>. پس برنامه <b>فاکتوریلِ فاکتوریلِ 3</b> را حساب می‌کند.</p>
+<div class="pc">n = 3;  f = n!;            // حلقه‌ی FL
+r = f;  for (k = f-1; k &gt;= 1; k--) r *= k;   // حلقه‌ی GL</div>
+<p><b>نتیجه‌ی نهایی:</b> <code>DX:AX = 0000:02D0h = 720</code> (یعنی (3!)! = 6!)</p>
+</div><h3>قطعه 2: دنباله‌ی فیبوناچی</h3><div class="codebox">
+<div class="cap">قطعه 2</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">MOV BP, 0</td><td>BP را صفر می‌کند (متغیر موقت).</td><td class="s">BP=0</td></tr>
+<tr class=""><td class="n">2</td><td class="i">MOV DX, 1</td><td>DX را 1 می‌کند (جمله‌ی قبلی).</td><td class="s">DX=1</td></tr>
+<tr class=""><td class="n">3</td><td class="i">MOV BX, DX</td><td>BX را برابر DX یعنی 1 می‌کند (جمله‌ی جاری).</td><td class="s">BX=1</td></tr>
+<tr class=""><td class="n">4</td><td class="i">MOV CX, 8</td><td>تعداد دورهای حلقه را 8 می‌گذارد.</td><td class="s">CX=8</td></tr>
+<tr class=""><td class="n">5</td><td class="i">L1: MOV AX, DX</td><td>برچسب L1؛ جمله‌ی قبلی را در AX کپی می‌کند.</td><td class="s">AX=DX</td></tr>
+<tr class=""><td class="n">6</td><td class="i">MOV BP, AX</td><td>همان مقدار را در BP هم می‌گذارد.</td><td class="s">BP=AX</td></tr>
+<tr class=""><td class="n">7</td><td class="i">MOV DX, BX</td><td>جمله‌ی جاری می‌شود «قبلی» بعدی.</td><td class="s">DX=BX</td></tr>
+<tr class=""><td class="n">8</td><td class="i">ADD BX, BP</td><td>BX را با جمله‌ی قبلی جمع می‌کند و جمله‌ی بعدی را می‌سازد.</td><td class="s">BX=BX+BP</td></tr>
+<tr class=""><td class="n">9</td><td class="i">LOOP L1</td><td>CX را یکی کم می‌کند؛ اگر 0 نشده به L1 برمی‌گردد.</td><td class="s">8 دور</td></tr>
+</tbody></table></div></div><h4>جدول ردیابی (مقدار ثبات‌ها در پایان هر دور)</h4><div class="tw"><table class=""><thead><tr><th>دور</th><th>AX</th><th>BP</th><th>DX</th><th>BX</th></tr></thead><tbody>
+<tr><td>شروع</td><td>—</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>2</td><td>1</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>3</td><td>2</td><td>2</td><td>3</td><td>5</td></tr>
+<tr><td>4</td><td>3</td><td>3</td><td>5</td><td>8</td></tr>
+<tr><td>5</td><td>5</td><td>5</td><td>8</td><td>13</td></tr>
+<tr><td>6</td><td>8</td><td>8</td><td>13</td><td>21</td></tr>
+<tr><td>7</td><td>13</td><td>13</td><td>21</td><td>34</td></tr>
+<tr><td>8</td><td>21</td><td>21</td><td>34</td><td>55</td></tr>
+</tbody></table></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>در هر دور یک جمله‌ی دنباله‌ی فیبوناچی ساخته می‌شود: <code>DX</code> جمله‌ی قبلی و <code>BX</code> جمله‌ی جاری است و
+جمله‌ی بعدی برابر مجموعشان است. بعد از 8 دور به جمله‌ی دهم می‌رسیم.</p>
+<div class="pc">prev = 1; cur = 1;
+for (i = 0; i &lt; 8; i++) { t = prev; prev = cur; cur = cur + t; }</div>
+<p><b>نتیجه‌ی نهایی:</b> <code>BX = 55</code> (جمله‌ی دهم: 1 1 2 3 5 8 13 21 34 55) ، <code>DX = 34</code></p>
+</div><h3>قطعه 3: جمع دو رقم هگز یک بایت</h3><div class="codebox">
+<div class="cap">قطعه 3</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">MOV AL, F2</td><td>AL را F2h می‌کند (در اسمبلر واقعی باید <code>0F2h</code> نوشت).</td><td class="s">AL=F2h</td></tr>
+<tr class=""><td class="n">2</td><td class="i">MOV AH, AL</td><td>نسخه‌ای از AL را در AH می‌گذارد.</td><td class="s">AH=F2h</td></tr>
+<tr class=""><td class="n">3</td><td class="i">MOV CX, 0004</td><td>CX را 4 می‌کند تا مقدار چرخش در CL باشد.</td><td class="s">CX=0004h ، CL=4</td></tr>
+<tr class=""><td class="n">4</td><td class="i">AND AL, 0F</td><td>چهار بیت بالا را با ماسک 0Fh صفر می‌کند؛ فقط رقم پایین می‌ماند.</td><td class="s">AL=02h ، CF=0</td></tr>
+<tr class=""><td class="n">5</td><td class="i">ROL AH, CX</td><td>AH را 4 بیت به چپ می‌چرخاند؛ دو رقم جابه‌جا می‌شوند. دقت: شمارنده‌ی چرخش باید <code>CL</code> باشد، نه CX؛ درست آن <code>ROL AH, CL</code> است.</td><td class="s">AH=2Fh</td></tr>
+<tr class=""><td class="n">6</td><td class="i">AND AH, 0F</td><td>چهار بیت بالای AH را صفر می‌کند؛ رقم بالای اصلی (F) می‌ماند.</td><td class="s">AH=0Fh</td></tr>
+<tr class=""><td class="n">7</td><td class="i">ADD AL, AH</td><td>دو رقم را جمع می‌کند.</td><td class="s">AL=02h+0Fh=11h ، CF=0</td></tr>
+</tbody></table></div></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>یک <b>جمع رقم‌های هگز</b> است: با ماسک <code>0F</code> رقم پایین را جدا می‌کند، با چرخش 4 بیتی رقم بالا را
+به پایین می‌آورد و آن را هم جدا می‌کند، سپس دو رقم را جمع می‌کند.</p>
+<div class="pc">lo = AL &amp; 0x0F;
+hi = (AL &gt;&gt; 4) &amp; 0x0F;      // با ROL 4
+AL = lo + hi;</div>
+<p><b>نتیجه‌ی نهایی:</b> <code>AL = 11h</code> یعنی F + 2 = 17 (دهدهی)</p>
+</div><h3>قطعه 4: تابع علامت (sign)</h3><div class="codebox">
+<div class="cap">قطعه 4</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">cmp ax, 0</td><td>AX را با صفر مقایسه می‌کند (AX−0).</td><td class="s">پرچم‌ها از AX</td></tr>
+<tr class=""><td class="n">2</td><td class="i">jl ng</td><td>اگر AX&lt;0 (علامت‌دار؛ SF≠OF) به ng می‌پرد.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">3</td><td class="i">je zr</td><td>اگر AX=0 (ZF=1) به zr می‌پرد.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">4</td><td class="i">jg ps</td><td>اگر AX&gt;0 (علامت‌دار) به ps می‌پرد. (در عمل همین‌جا هم فقط حالت مثبت می‌ماند.)</td><td class="s">پرش یا ادامه</td></tr>
+<tr class="lab"><td class="n">5</td><td class="i lab">ng:</td><td>برچسب حالت منفی.</td><td class="s"></td></tr>
+<tr class=""><td class="n">6</td><td class="i">mov bx, -1</td><td>BX را <bdi dir="ltr">−1</bdi> می‌کند.</td><td class="s">BX=FFFFh</td></tr>
+<tr class=""><td class="n">7</td><td class="i">jmp ec</td><td>از روی دو حالت دیگر می‌پرد.</td><td class="s">—</td></tr>
+<tr class="lab"><td class="n">8</td><td class="i lab">zr:</td><td>برچسب حالت صفر.</td><td class="s"></td></tr>
+<tr class=""><td class="n">9</td><td class="i">xor bx, bx</td><td>هر عدد با خودش XOR شود صفر است؛ BX را صفر می‌کند.</td><td class="s">BX=0000h</td></tr>
+<tr class=""><td class="n">10</td><td class="i">jmp ec</td><td>به پایان می‌پرد.</td><td class="s">—</td></tr>
+<tr class="lab"><td class="n">11</td><td class="i lab">ps:</td><td>برچسب حالت مثبت.</td><td class="s"></td></tr>
+<tr class=""><td class="n">12</td><td class="i">mov bx, 1</td><td>BX را 1 می‌کند.</td><td class="s">BX=0001h</td></tr>
+<tr class="lab"><td class="n">13</td><td class="i lab">ec:</td><td>برچسب پایان (هر سه مسیر اینجا به هم می‌رسند).</td><td class="s"></td></tr>
+</tbody></table></div></div><div class="tw"><table class=""><thead><tr><th>مقدار AX</th><th>پرش</th><th>BX</th></tr></thead><tbody>
+<tr><td>منفی (مثلاً <bdi dir="ltr">−5</bdi>)</td><td>jl ng</td><td><bdi dir="ltr">−1</bdi> (FFFFh)</td></tr>
+<tr><td>صفر</td><td>je zr</td><td>0</td></tr>
+<tr><td>مثبت (مثلاً 7)</td><td>jg ps</td><td>1</td></tr>
+</tbody></table></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>تابع <b>sign(x)</b> را پیاده می‌کند و علامت AX را در BX می‌گذارد. چون <code>jl</code> و <code>jg</code>
+علامت‌دار هستند، AX عدد علامت‌دار 16 بیتی فرض می‌شود.</p>
+<div class="pc">if (AX &lt; 0) BX = -1;
+else if (AX == 0) BX = 0;
+else BX = 1;</div>
+<p><b>نتیجه‌ی نهایی:</b> <code>BX = −1 / 0 / +1</code> برای AX منفی / صفر / مثبت</p>
+</div><h3>قطعه 5: شرط مرکب</h3><div class="codebox">
+<div class="cap">قطعه 5</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">mov cl, 1</td><td>فرض اولیه: شرط برقرار است.</td><td class="s">CL=1</td></tr>
+<tr class=""><td class="n">2</td><td class="i">mov ax, X</td><td>X را در AX می‌گذارد.</td><td class="s">AX=X</td></tr>
+<tr class=""><td class="n">3</td><td class="i">cmp ax, Y</td><td>X را با Y مقایسه می‌کند.</td><td class="s">پرچم‌ها از X−Y</td></tr>
+<tr class=""><td class="n">4</td><td class="i">jl IT</td><td>اگر X&lt;Y (علامت‌دار) به IT می‌پرد و CL=1 می‌ماند.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">5</td><td class="i">mov cl, 0</td><td>X&lt;Y برقرار نبود؛ CL را 0 می‌کند.</td><td class="s">CL=0</td></tr>
+<tr class=""><td class="n">6</td><td class="i">IT: mov ax, Z</td><td>برچسب IT؛ Z را در AX می‌گذارد.</td><td class="s">AX=Z</td></tr>
+<tr class=""><td class="n">7</td><td class="i">cmp ax, T</td><td>Z را با T مقایسه می‌کند.</td><td class="s">پرچم‌ها از Z−T</td></tr>
+<tr class=""><td class="n">8</td><td class="i">jg AT</td><td>اگر Z&gt;T به AT می‌پرد و CL همان قبلی می‌ماند.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">9</td><td class="i">mov cl, 0</td><td>Z&gt;T برقرار نبود؛ CL=0.</td><td class="s">CL=0</td></tr>
+<tr class=""><td class="n">10</td><td class="i">AT: mov al, A</td><td>برچسب AT؛ A را در AL می‌گذارد.</td><td class="s">AL=A</td></tr>
+<tr class=""><td class="n">11</td><td class="i">cmp al, B</td><td>A را با B مقایسه می‌کند.</td><td class="s">ZF=1 اگر A=B</td></tr>
+<tr class=""><td class="n">12</td><td class="i">je OF</td><td>اگر A=B است CL را دست نمی‌زند و به OF می‌پرد.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">13</td><td class="i">mov cl, 1</td><td>A≠B است؛ شرط «یا» برقرار است پس CL=1.</td><td class="s">CL=1</td></tr>
+<tr class=""><td class="n">14</td><td class="i">OF: cmp cl, 1</td><td>برچسب OF؛ CL را با 1 مقایسه می‌کند.</td><td class="s">ZF=1 اگر شرط درست</td></tr>
+<tr class=""><td class="n">15</td><td class="i">jne SS</td><td>اگر CL≠1 (شرط نادرست) از روی stmt1 می‌پرد به SS (برچسبی بعد از stmt1).</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">16</td><td class="i">&amp;lt;Code for stmt1&amp;gt;</td><td>اگر پرش نشد، اینجا stmt1 اجرا می‌شود.</td><td class="s">stmt1</td></tr>
+</tbody></table></div></div><div class="tw"><table class=""><thead><tr><th>حالت</th><th>CL پس از بخش اول (X&lt;Y و Z&gt;T)</th><th>A≠B ؟</th><th>CL نهایی</th><th>stmt1</th></tr></thead><tbody>
+<tr><td>X&lt;Y و Z&gt;T برقرار</td><td>1</td><td>هر حالت</td><td>1</td><td>اجرا می‌شود</td></tr>
+<tr><td>یکی از دو شرط برقرار نیست</td><td>0</td><td>A=B</td><td>0</td><td>اجرا نمی‌شود</td></tr>
+<tr><td>یکی از دو شرط برقرار نیست</td><td>0</td><td>A≠B</td><td>1</td><td>اجرا می‌شود</td></tr>
+</tbody></table></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>یک <b>شرط ترکیبی «و» و «یا»</b> را با یک پرچم نرم‌افزاری (<code>CL</code>) پیاده می‌کند: اول <code>X&lt;Y</code> و
+<code>Z&gt;T</code> را با هم «و» می‌کند (اگر هرکدام نبود CL=0)؛ بعد اگر <code>A≠B</code> بود CL را 1 می‌کند (عملیات «یا»).
+در پایان CL=1 یعنی stmt1 اجرا شود.</p>
+<div class="pc">if ((X &lt; Y &amp;&amp; Z &gt; T) || A != B)
+    stmt1;</div>
+<p><b>نتیجه‌ی نهایی:</b> اگر <code>CL = 1</code> باشد stmt1 اجرا می‌شود؛ وگرنه به <code>SS</code> می‌پرد</p>
+</div><h3>قطعه 6: خواندن پورت 32H و کنترل پورت 35H</h3><p><b>صورت مسئله:</b> برنامه‌ای بنویسید که مرتب پورت 32H را بخواند؛ تا وقتی مقدارش صفر نشده 20H را در پورت 35H بنویسد
+و با صفر شدنش FFH را در همان پورت بنویسد و برنامه تمام شود.</p><div class="codebox">
+<div class="cap">قطعه 6</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">AGAIN: IN AL, 32H</td><td>برچسب AGAIN؛ یک بایت از پورت ورودی 32H می‌خواند.</td><td class="s">AL = ورودی</td></tr>
+<tr class=""><td class="n">2</td><td class="i">CMP AL, 0</td><td>AL را با 0 مقایسه می‌کند.</td><td class="s">ZF=1 اگر ورودی 0</td></tr>
+<tr class=""><td class="n">3</td><td class="i">JZ EXIT_PRGM</td><td>اگر ورودی صفر است (ZF=1) به EXIT_PRGM می‌پرد.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">4</td><td class="i">MOV AL, 20H</td><td>ورودی غیرصفر است؛ AL را 20H می‌کند.</td><td class="s">AL=20h</td></tr>
+<tr class=""><td class="n">5</td><td class="i">OUT AL, 35H</td><td>20H را به پورت 35H می‌فرستد. دقت: ترتیب درست <code>OUT 35H, AL</code> است.</td><td class="s">پورت 35H = 20h</td></tr>
+<tr class=""><td class="n">6</td><td class="i">JMP AGAIN</td><td>به خواندن بعدی برمی‌گردد.</td><td class="s">—</td></tr>
+<tr class=""><td class="n">7</td><td class="i">EXIT_PRGM: MOV AL, 0FFH</td><td>برچسب خروج؛ AL را FFH می‌کند.</td><td class="s">AL=FFh</td></tr>
+<tr class=""><td class="n">8</td><td class="i">OUT AL, 35H</td><td>FFH را به پورت 35H می‌فرستد (پیام پایان).</td><td class="s">پورت 35H = FFh</td></tr>
+</tbody></table></div></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>یک <b>حلقه‌ی پایش (polling)</b> است: تا وقتی ورودی پورت 32H غیرصفر است، 20H روی پورت 35H می‌رود؛ با صفر شدن ورودی
+حلقه می‌شکند و FFH روی 35H فرستاده می‌شود.</p>
+<div class="pc">while ((AL = in(0x32)) != 0)
+    out(0x35, 0x20);
+out(0x35, 0xFF);</div>
+<p><b>نتیجه‌ی نهایی:</b> پورت 35H در طول کار 20H و در پایان FFH را دارد</p>
+</div><h3>قطعه 7: مقایسه‌ی دو پورت ورودی</h3><p><b>صورت مسئله:</b> مرتب پورت‌های ورودی 40H و 41H را بخواند و بر اساس مقایسه‌ی آن‌ها 55H یا AAH را به پورت خروجی 30H بفرستد.</p><div class="codebox">
+<div class="cap">قطعه 7</div>
+<div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
+<tr class=""><td class="n">1</td><td class="i">AGAIN: IN AL, 40H</td><td>برچسب AGAIN؛ از پورت 40H می‌خواند.</td><td class="s">AL = ورودی 40H</td></tr>
+<tr class=""><td class="n">2</td><td class="i">MOV BL, AL</td><td>مقدار را در BL نگه می‌دارد چون AL برای خواندن بعدی لازم است.</td><td class="s">BL = ورودی 40H</td></tr>
+<tr class=""><td class="n">3</td><td class="i">IN AL, 41H</td><td>از پورت 41H می‌خواند.</td><td class="s">AL = ورودی 41H</td></tr>
+<tr class=""><td class="n">4</td><td class="i">CMP AL, BL</td><td>ورودی 41H را با ورودی 40H مقایسه می‌کند (AL−BL).</td><td class="s">CF=0 اگر AL≥BL</td></tr>
+<tr class=""><td class="n">5</td><td class="i">JAE SEND_AAH</td><td>اگر AL≥BL (بدون علامت؛ CF=0) به SEND_AAH می‌پرد.</td><td class="s">پرش یا ادامه</td></tr>
+<tr class=""><td class="n">6</td><td class="i">MOV AL, 55H</td><td>اینجا AL&lt;BL است؛ AL را 55H می‌کند.</td><td class="s">AL=55h</td></tr>
+<tr class=""><td class="n">7</td><td class="i">OUT AL, 30H</td><td>55H را به پورت 30H می‌فرستد. دقت: درست آن <code>OUT 30H, AL</code> است.</td><td class="s">پورت 30H = 55h</td></tr>
+<tr class=""><td class="n">8</td><td class="i">JMP AGAIN</td><td>تکرار.</td><td class="s">—</td></tr>
+<tr class=""><td class="n">9</td><td class="i">SEND_AAH: MOV AL, 0AAH</td><td>برچسب SEND_AAH؛ AL را AAH می‌کند.</td><td class="s">AL=AAh</td></tr>
+<tr class=""><td class="n">10</td><td class="i">OUT AL, 30H</td><td>AAH را به پورت 30H می‌فرستد.</td><td class="s">پورت 30H = AAh</td></tr>
+<tr class=""><td class="n">11</td><td class="i">JMP AGAIN</td><td>تکرار.</td><td class="s">—</td></tr>
+</tbody></table></div></div><div class="tw"><table class=""><thead><tr><th>رابطه‌ی ورودی‌ها (بدون علامت)</th><th>JAE</th><th>خروجی پورت 30H</th></tr></thead><tbody>
+<tr><td>پورت 41H ≥ پورت 40H</td><td>می‌پرد</td><td>AAH</td></tr>
+<tr><td>پورت 41H &lt; پورت 40H (یعنی 40H بزرگ‌تر)</td><td>نمی‌پرد</td><td>55H</td></tr>
+</tbody></table></div><div class="purpose"><b class="t">این قطعه کد برای چه کاری است؟</b><p>دو ورودی را هم‌زمان می‌خواند و مقایسه می‌کند و بسته به نتیجه یکی از دو کد را روی پورت 30H می‌گذارد.
+چون <code>JAE</code> بدون علامت است، ورودی‌ها اعداد بدون علامت 0 تا 255 حساب می‌شوند.</p>
+<div class="pc">while (true) {
+    BL = in(0x40);  AL = in(0x41);
+    out(0x30, (AL &gt;= BL) ? 0xAA : 0x55);
+}</div>
+<p><b>نتیجه‌ی نهایی:</b> <code>AAH</code> وقتی 41H ≥ 40H ، و <code>55H</code> وقتی 40H بزرگ‌تر باشد</p>
+</div><div class="note"><b>جمع‌بندی اشتباه‌های رایج در این هفت قطعه:</b> (۱) در قطعه 3 شمارنده‌ی <code>ROL</code> باید <code>CL</code> باشد؛
+(۲) در قطعه‌های 6 و 7 ترتیب <code>OUT</code> باید <code>OUT port, AL</code> باشد؛ (۳) ثابت‌های هگزی که با حرف شروع می‌شوند
+(مثل F2 و 0AAH) باید با صفر شروع شوند تا اسمبلر آن‌ها را اسم برچسب نگیرد.</div></section><section class="sec" id="book"><h2>9. مثال‌های کتاب: پرش، حلقه و پورت</h2><p>نمونه‌برنامه‌های فصل «دستورهای پرش و حلقه» از فایل <code>Assembly Language.pdf</code> (صفحه‌های 378 تا 414).
 در کتاب دستور خروجی به شکل <code>OUT AL, port</code> نوشته شده (در 8086 استاندارد <code>OUT port, AL</code> است)؛
 ما همان شکل کتاب را نگه می‌داریم. پورت‌ها نشانی دستگاه‌های ورودی/خروجی‌اند، نه خانه‌ی حافظه.</p><h3>مثال 1: خواندن از پورت، منفی کردن و نوشتن در پورت دیگر</h3><div class="codebox">
 <div class="cap">مثال 1: منفی‌کننده‌ی پورت</div>
@@ -580,7 +753,7 @@ out(0x35, 0xFF);</div>
     BL = in(0x40);  AL = in(0x41);
     out(0x30, (AL &gt;= BL) ? 0xAA : 0x55);   // بدون علامت
 }</div>
-</div></section><section class="sec" id="jumps"><h2>9. مثال‌های جزوه‌ی پرش‌ها (<bdi dir="ltr">8086_Jumps</bdi>)</h2><p>مثال‌های فایل <code>8086_Jumps.pdf</code>. به‌جز این‌ها، جدول پرش‌ها را در بخش مرجع دستورها داریم.</p><h3>مثال 1: یک مقدار، دو جواب (علامت‌دار و بدون علامت)</h3><div class="codebox">
+</div></section><section class="sec" id="jumps"><h2>10. مثال‌های جزوه‌ی پرش‌ها (<bdi dir="ltr">8086_Jumps</bdi>)</h2><p>مثال‌های فایل <code>8086_Jumps.pdf</code>. به‌جز این‌ها، جدول پرش‌ها را در بخش مرجع دستورها داریم.</p><h3>مثال 1: یک مقدار، دو جواب (علامت‌دار و بدون علامت)</h3><div class="codebox">
 <div class="cap">قطعه‌ی مقایسه</div>
 <div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
 <tr class=""><td class="n">1</td><td class="i">mov al, 0FFh</td><td>AL = FFh (255 یا <bdi dir="ltr">−1</bdi>).</td><td class="s">AL=FFh</td></tr>
@@ -655,7 +828,7 @@ out(0x35, 0xFF);</div>
 اجرا نشود. اینجا: <code>if (cx == 0) ax = 0; else ax = 1;</code></p>
 <div class="pc">if (cx == 0) ax = 0; else ax = 1;</div>
 <p><b>نتیجه‌ی نهایی:</b> <code>AX = 0</code></p>
-</div></section><section class="sec" id="ex"><h2>10. حل تمرین برنامه‌نویسی (سؤال 3 تا 6)</h2><p>پاسخ تمرین‌های «بخش دوم: برنامه‌نویسی اسمبلی» فایل <code>asm_hw.pdf</code> (سؤال‌های 3 تا 6) با توضیح خط‌به‌خط.</p><h3>سؤال 3: دستکاری بیت‌های AL با AND و OR و XOR</h3><p><b>خواسته:</b> <code>AL = 10101100b</code>. به‌ترتیب با <code>AND</code> چهار بیت پرارزش را صفر کن،
+</div></section><section class="sec" id="ex"><h2>11. حل تمرین برنامه‌نویسی (سؤال 3 تا 6)</h2><p>پاسخ تمرین‌های «بخش دوم: برنامه‌نویسی اسمبلی» فایل <code>asm_hw.pdf</code> (سؤال‌های 3 تا 6) با توضیح خط‌به‌خط.</p><h3>سؤال 3: دستکاری بیت‌های AL با AND و OR و XOR</h3><p><b>خواسته:</b> <code>AL = 10101100b</code>. به‌ترتیب با <code>AND</code> چهار بیت پرارزش را صفر کن،
 با <code>OR</code> بیت 1 را یک کن و با <code>XOR</code> بیت 0 را معکوس کن.</p><div class="codebox">
 <div class="cap">سؤال 3</div>
 <div class="tw"><table><thead><tr><th>#</th><th>دستور</th><th>کار دستور</th><th>اثر / وضعیت پس از اجرا</th></tr></thead><tbody>
@@ -732,7 +905,7 @@ for (cx = 6; cx != 0; cx--) {
     t = a;  a = a + b;  b = t;
 }</div>
 <p><b>نتیجه‌ی نهایی:</b> <code>AX = 13</code> (F7)</p>
-</div></section><section class="sec" id="cheat"><h2>11. روش تحلیل و برگه‌ی تقلب</h2><h3>چطور هر کد اسمبلی را تحلیل کنیم (روش گام‌به‌گام)</h3><ol>
+</div></section><section class="sec" id="cheat"><h2>12. روش تحلیل و برگه‌ی تقلب</h2><h3>چطور هر کد اسمبلی را تحلیل کنیم (روش گام‌به‌گام)</h3><ol>
 <li>برچسب‌ها را پیدا کن و مشخص کن هر برچسب مقصد کدام پرش یا حلقه است.</li>
 <li>مقدار اولیه‌ی ثبات‌ها را بنویس و یک جدول ردیابی (Trace) بساز.</li>
 <li>برای هر <code>CMP</code> پرچم‌های لازم را حساب کن و ببین پرش بعدی (علامت‌دار یا بدون علامت) انجام می‌شود یا نه.</li>
