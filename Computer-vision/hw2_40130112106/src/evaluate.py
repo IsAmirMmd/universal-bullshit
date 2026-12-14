@@ -32,8 +32,8 @@ RES = HERE.parent / "results"
 TEST = HERE.parent / "test_images"
 MODELS = {"MNIST, no augmentation": "digit_cnn_noaug.pt",
           "MNIST + augmentation": "digit_cnn_aug.pt",
-          "MNIST + fonts + augmentation": "digit_cnn_aug_fonts.pt"}
-FINAL = "MNIST + fonts + augmentation"
+          "MNIST + fonts + styles + augmentation": "digit_cnn_aug_fonts.pt"}
+FINAL = "MNIST + fonts + styles + augmentation"
 PRE_FULL = Params()
 PRE_NONE = Params(flatten=False, median_k=1, gauss_sigma=0)   # only gray -> Otsu -> segmentation
 

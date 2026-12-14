@@ -6,13 +6,16 @@ mass at the centre of the 28x28 frame).
 
 Pipeline (every intermediate image is kept in `Result.steps` for the GUI):
 
-  1. gray         colour -> gray level
-  2. flat         illumination correction: divide by a background estimate
-                  (a large median filter of the image), then contrast stretch
-  3. denoised     median filter (impulse noise) + Gaussian low-pass
-  4. ink          polarity fixed so that ink is bright and paper is dark
-  5. binary       Otsu threshold + hysteresis (weak ink kept if it touches strong ink)
-  6. cleaned      morphological opening (specks) and closing (broken strokes)
+  1. gray         ink polarity from the histogram tails of a high-pass image;
+                  darkest colour channel (dark ink) or brightest (light ink)
+  2. denoised     median filter at the original size (impulse noise), resize so the
+                  longer side is 640 px, Gaussian low-pass
+  3. flat         illumination correction: divide by a background estimated with a
+                  morphological closing (top-hat for light ink), contrast stretch
+  4. ink          inverted if needed so that ink is bright and paper is dark
+  5. binary       three-class Otsu + hysteresis (weak ink kept if it touches strong ink)
+  6. cleaned      morphological opening (specks) and closing (broken strokes),
+                  border leftovers removed
   7. segments     connected components -> merge / split into n digits
   8. digits       crop, stroke-width normalisation, MNIST-style resize + centring
 """
@@ -31,7 +34,8 @@ class Params:
     gauss_sigma: float = 1.0   # Gaussian low-pass sigma in px at the working size; 0 = off
     flatten: bool = True       # illumination correction on/off
     polarity: str = "auto"     # "auto", "dark ink", "light ink"
-    work_height: int = 160     # the image is rescaled so the number is about this tall
+    work_size: int = 640       # the longer image side is rescaled to this many pixels
+    low_frac: float = 1.0      # weak threshold = paper + low_frac * (Otsu - paper)
 
 
 @dataclass
@@ -62,6 +66,41 @@ def stretch(g: np.ndarray, lo_pct=1.0, hi_pct=99.0) -> np.ndarray:
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def ink_is_dark(g: np.ndarray) -> bool:
+    """Paper is the large peak of the histogram and ink is a small tail on one side of
+    it. Uneven lighting would add tails on both sides, so it is removed first: the
+    image minus a heavily blurred copy (a high-pass filter) keeps the strokes and drops
+    the slow change in brightness. The ink is on the side whose 0.5% tail is farther
+    from zero. (Comparing the median with 127 fails for a dark photo of white paper.)"""
+    s = 320 / max(g.shape)
+    small = cv2.resize(g, None, fx=s, fy=s, interpolation=cv2.INTER_AREA).astype(np.float32)
+    hp = small - cv2.GaussianBlur(small, (0, 0), 8)
+    lo, hi = np.percentile(hp, (0.5, 99.5))
+    return -lo >= hi
+
+
+def otsu3(g: np.ndarray) -> tuple[int, int]:
+    """Three-class Otsu: thresholds t1 < t2 that maximise the between-class variance."""
+    h = np.bincount(g.ravel(), minlength=256).astype(np.float64)
+    p = h / h.sum()
+    i = np.arange(256)
+    c = np.cumsum(p)
+    m = np.cumsum(p * i)
+    mt = m[-1]
+    a = np.arange(256)[:, None]
+    b = np.arange(256)[None, :]
+    w0, w1, w2 = c[a], c[b] - c[a], 1 - c[b]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        u0 = m[a] / w0
+        u1 = (m[b] - m[a]) / w1
+        u2 = (mt - m[b]) / w2
+        v = w0 * (u0 - mt) ** 2 + w1 * (u1 - mt) ** 2 + w2 * (u2 - mt) ** 2
+    v[~((a < b) & (w0 > 0) & (w1 > 0) & (w2 > 0))] = -1
+    v = np.nan_to_num(v, nan=-1)
+    t1, t2 = np.unravel_index(int(np.argmax(v)), v.shape)
+    return int(t1), int(t2)
+
+
 def odd(k: float) -> int:
     k = max(1, int(round(k)))
     return k if k % 2 else k + 1
@@ -70,66 +109,88 @@ def odd(k: float) -> int:
 # ---------------------------------------------------------------- pipeline
 def preprocess(img: np.ndarray, p: Params = Params()) -> Result:
     r = Result()
-    g = to_gray(img)
 
-    # bring the image to a working size; the number height is unknown yet, so use
-    # the image height first and refine after a rough segmentation below
-    r.scale = p.work_height * 1.6 / g.shape[0]
-    r.scale = float(np.clip(r.scale, 0.05, 4.0))
+    # 1. polarity and gray level. Paper covers most of the image and ink is a small
+    # tail of the histogram, so the side of the longer tail tells whether the ink is
+    # darker or lighter than the background (ink_is_dark).
+    # For dark ink the *darkest* colour channel is used instead of plain luminance:
+    # blue, red or black ink is dark in at least one channel, while grey marks
+    # (pencil, writing showing through from the back of the page) are not darker
+    # there than anywhere else, so coloured ink gains contrast over them.
+    lum = to_gray(img)
+    if p.polarity == "dark ink":
+        dark_ink = True
+    elif p.polarity == "light ink":
+        dark_ink = False
+    else:
+        dark_ink = ink_is_dark(lum)
+        r.notes.append("dark ink on light paper" if dark_ink else "light ink on dark background")
+    if img.ndim == 3 and img.shape[2] >= 3:
+        bgr = img[..., :3] if img.shape[2] == 3 else cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+        g = bgr.min(2) if dark_ink else bgr.max(2)
+    else:
+        g = lum
+
+    # 2. denoising. The median filter runs at the original resolution, where an impulse
+    # (salt & pepper) pixel is still a single pixel; after enlarging a small image it
+    # would be a blob wider than the 3x3 window. Then the image is brought to the
+    # working size (longer side = work_size px, so that window sizes in pixels mean
+    # the same for a 300 px scan and a 4000 px phone photo) and smoothed with a
+    # Gaussian low-pass filter against sensor noise and JPEG artefacts.
+    r.steps["1 gray"] = g
+    if p.median_k > 1:
+        g = cv2.medianBlur(g, odd(p.median_k))
+    r.scale = float(np.clip(p.work_size / max(g.shape), 0.05, 4.0))
     g = cv2.resize(g, None, fx=r.scale, fy=r.scale,
                    interpolation=cv2.INTER_AREA if r.scale < 1 else cv2.INTER_CUBIC)
-    r.steps["1 gray"] = g
-
-    # 2. illumination correction: background = big median (strokes are thin, so a
-    # window several stroke widths wide sees only paper), then g / background
-    if p.flatten:
-        # median on a 4x smaller copy: same result for a smooth background, 16x
-        # faster, and allows a window as large as half of the image height
-        small = cv2.resize(g, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
-        k = min(odd(min(small.shape) * 0.5), 99)
-        bg = cv2.medianBlur(small, k)
-        bg = cv2.resize(bg, (g.shape[1], g.shape[0]), interpolation=cv2.INTER_LINEAR).astype(np.float32) + 1
-        flat = g.astype(np.float32) / bg
-        flat = stretch(flat * 128)
-    else:
-        flat = stretch(g)
-    r.steps["2 flat"] = flat
-
-    # 3. denoising: median removes salt & pepper, Gaussian smooths sensor noise
-    d = flat
-    if p.median_k > 1:
-        d = cv2.medianBlur(d, odd(p.median_k))
     if p.gauss_sigma > 0:
-        d = cv2.GaussianBlur(d, (0, 0), p.gauss_sigma)
-    r.steps["3 denoised"] = d
+        g = cv2.GaussianBlur(g, (0, 0), p.gauss_sigma)
+    r.steps["2 denoised"] = g
 
-    # 4. polarity: paper is the majority of pixels, so the median tells which side it is on
-    if p.polarity == "dark ink":
-        inv = True
-    elif p.polarity == "light ink":
-        inv = False
+    # 3. illumination correction (shading correction), after denoising so that bright
+    # noise pixels do not leak into the max filter. The background is estimated with
+    # a morphological closing for dark ink (a max filter followed by a min filter
+    # removes every dark structure narrower than the structuring element, i.e. the
+    # strokes) or an opening for light ink, then smoothed. Dark ink: image / background
+    # (lighting multiplies the paper reflectance). Light ink: image - background (top-hat).
+    if p.flatten:
+        k = odd(0.08 * max(g.shape))
+        se_bg = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+        bg = cv2.morphologyEx(g, cv2.MORPH_CLOSE if dark_ink else cv2.MORPH_OPEN, se_bg)
+        bg = cv2.GaussianBlur(bg, (0, 0), k / 2).astype(np.float32) + 1
+        if dark_ink:
+            d = stretch(g.astype(np.float32) / bg * 128)
+        else:
+            d = stretch(g.astype(np.float32) - bg)
     else:
-        inv = np.median(d) > 127
-    ink = 255 - d if inv else d.copy()
-    r.steps["4 ink"] = ink
-    if p.polarity == "auto":
-        r.notes.append("dark ink on light paper" if inv else "light ink on dark background")
+        d = stretch(g)
+    r.steps["3 flat"] = d
 
-    # 5. threshold: Otsu gives the 'strong' ink; pixels half-way between the paper level
-    # and Otsu are 'weak' ink and are kept only if they touch strong ink (hysteresis,
-    # as in the Canny edge detector). This keeps faint parts of a stroke (less pen
-    # pressure) without picking up isolated noise.
-    t, strong = cv2.threshold(ink, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    # 4. invert dark ink so that, as in MNIST, ink is bright and paper is dark
+    ink = 255 - d if dark_ink else d.copy()
+    r.steps["4 ink"] = ink
+
+    # 5. threshold with hysteresis. Two-class Otsu separates "paper" from "everything
+    # darker", which puts faint marks (writing showing through from the back of the
+    # page, pencil lines, shadows) together with the ink. Three-class Otsu (paper /
+    # faint marks / ink, thresholds t1 < t2) is used instead: pixels above t2 are
+    # certainly ink ("strong"). Pixels above the weak threshold are kept only if they
+    # are connected to strong ink, as in the Canny edge detector; this keeps the
+    # faint parts of a stroke (less pen pressure) but not isolated faint marks.
+    t, _ = cv2.threshold(ink, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    t1, t2 = otsu3(ink)
     paper = float(np.median(ink))
-    t_low = paper + 0.5 * (t - paper)
+    t_strong = max(t, t2)
+    t_low = paper + p.low_frac * (t - paper)
+    strong = ink > t_strong
     weak = (ink > t_low).astype(np.uint8)
     n, lab = cv2.connectedComponents(weak, connectivity=8)
     has_strong = np.zeros(n, bool)
-    has_strong[np.unique(lab[strong > 0])] = True
+    has_strong[np.unique(lab[strong])] = True
     has_strong[0] = False
     binary = (has_strong[lab] * 255).astype(np.uint8)
     r.steps["5 binary"] = binary
-    r.notes.append(f"Otsu threshold = {t:.0f}, low threshold = {t_low:.0f}")
+    r.notes.append(f"thresholds: strong {t_strong:.0f}, weak {t_low:.0f}")
 
     # 6. morphology: opening removes isolated specks, closing bridges small gaps in strokes
     se = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
@@ -158,14 +219,18 @@ def preprocess(img: np.ndarray, p: Params = Params()) -> Result:
 
 
 def remove_border_blobs(b: np.ndarray) -> np.ndarray:
-    """Drop components that touch the image border and are large (shadows, page edges)."""
+    """Drop components that touch the image border: page edges and shadows (very large)
+    and leftovers of the illumination correction in the corners (small)."""
     n, lab, st, _ = cv2.connectedComponentsWithStats(b, 8)
+    if n <= 1:
+        return b
     H, W = b.shape
+    hmax = st[1:, 3].max()
     out = b.copy()
     for i in range(1, n):
         x, y, w, h, a = st[i]
         touches = x == 0 or y == 0 or x + w == W or y + h == H
-        if touches and (w > 0.9 * W or h > 0.9 * H):
+        if touches and (w > 0.9 * W or h > 0.9 * H or h < 0.5 * hmax):
             out[lab == i] = 0
     return out
 

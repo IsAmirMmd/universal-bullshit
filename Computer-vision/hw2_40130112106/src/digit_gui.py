@@ -27,7 +27,7 @@ from preprocess import Params, imread, preprocess
 
 HERE = Path(__file__).resolve().parent
 TEST_DIR = HERE.parent / "test_images"
-MODEL_FILES = {"CNN: MNIST + fonts + augmentation": "digit_cnn_aug_fonts.pt",
+MODEL_FILES = {"CNN: MNIST + fonts + 0/7 styles + augmentation": "digit_cnn_aug_fonts.pt",
                "CNN: MNIST + augmentation": "digit_cnn_aug.pt",
                "CNN: MNIST, no augmentation": "digit_cnn_noaug.pt"}
 VIEW_W, VIEW_H = 520, 300

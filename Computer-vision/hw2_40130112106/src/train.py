@@ -5,7 +5,8 @@
 
   digit_cnn_noaug       MNIST only, no augmentation
   digit_cnn_aug         MNIST only, with augmentation
-  digit_cnn_aug_fonts   MNIST + printed-font digits (font_digits.py), with augmentation
+  digit_cnn_aug_fonts   MNIST + printed-font digits (font_digits.py) + slashed zeros and
+                        crossed sevens (style_digits.py), with augmentation
 
 The whole of MNIST (60k + 10k images, 28x28) fits in GPU memory, so the batches are
 sliced from one tensor and augmented on the GPU (see model.augment); no DataLoader.
@@ -24,6 +25,7 @@ import torch.nn.functional as F
 from torchvision.datasets import MNIST
 
 from font_digits import font_digit_set
+from style_digits import style_digit_set
 from model import MODELS_DIR, DigitCNN, augment, HERE
 
 DATA_DIR = HERE.parent / "data"
@@ -67,8 +69,12 @@ def train(name, use_aug, epochs, device, fonts=False, seed=0, bs=128, lr=3e-3):
     xtr, ytr = xtr[perm[5000:]], ytr[perm[5000:]]
     if fonts:
         xf, yf = load_font_digits(device)
-        xtr, ytr = torch.cat([xtr, xf]), torch.cat([ytr, yf])
-        print(f"[{name}] + {len(xf)} printed-font digits -> {len(xtr)} training images")
+        # slashed zeros / crossed sevens, made from this run's training split only
+        xs, ys = style_digit_set(xtr[:, 0].cpu().numpy(), ytr.cpu().numpy(), seed=seed)
+        xs, ys = torch.from_numpy(xs).unsqueeze(1).to(device), torch.from_numpy(ys).to(device)
+        xtr, ytr = torch.cat([xtr, xf, xs]), torch.cat([ytr, yf, ys])
+        print(f"[{name}] + {len(xf)} printed-font digits + {len(xs)} slashed 0 / crossed 7 "
+              f"-> {len(xtr)} training images")
 
     model = DigitCNN().to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
