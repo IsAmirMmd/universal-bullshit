@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تمرین آردوینو</title>
+<style>
+  :root { --ink:#1b3a57; --mut:#5b6b7b; --line:#d9e2ea; --bg:#f1f6fa; --acc:#4a7c9c; }
+  * { box-sizing:border-box; }
+  body { font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif; color:#222; background:#fff; margin:0; line-height:2; }
+  main { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { color:var(--ink); border-bottom:6px solid var(--acc); padding-bottom:8px; }
+  h2 { color:var(--ink); margin-top:48px; }
+  .q { background:var(--bg); border-right:4px solid var(--acc); padding:10px 16px; border-radius:6px; margin:16px 0; }
+  .a-title { font-weight:700; color:var(--acc); margin:18px 0 4px; }
+  pre { direction:ltr; text-align:left; background:#0f1b26; color:#e6edf3; padding:14px 16px; border-radius:8px; overflow-x:auto; line-height:1.55; font-size:14px; }
+  code { direction:ltr; unicode-bidi:embed; font-family:Consolas,"Courier New",monospace; background:var(--bg); padding:1px 5px; border-radius:4px; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; }
+  th,td { border:1px solid var(--line); padding:4px 10px; text-align:right; vertical-align:top; }
+  th { background:var(--bg); color:var(--ink); }
+  td.c { direction:ltr; text-align:left; font-family:Consolas,monospace; font-size:13.5px; white-space:nowrap; }
+  hr { border:0; border-top:1px solid var(--line); margin:40px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>تمرین آردوینو</h1>
+
+<h2>بخش اول: تحلیل و تفسیر کد</h2>
+
+<h3>سؤال ۱</h3>
+<div class="a-title">تحلیل خط‌به‌خط</div>
+<table>
+<tr><th>کد</th><th>توضیح</th></tr>
+<tr><td class="c">const int sensor = A0;</td><td>حسگر آنالوگ به پایهٔ A0 (ورودی)</td></tr>
+<tr><td class="c">const int led = 9;</td><td>LED روی پایهٔ ۹ (پایهٔ PWM)</td></tr>
+<tr><td class="c">const int alarm = 8;</td><td>آلارم روی پایهٔ ۸ (خروجی دیجیتال)</td></tr>
+<tr><td class="c">pinMode(led, OUTPUT);<br>pinMode(alarm, OUTPUT);</td><td>پایه‌های ۹ و ۸ خروجی می‌شوند. A0 به‌صورت پیش‌فرض ورودی است و نیازی به <code>pinMode</code> ندارد.</td></tr>
+<tr><td class="c">int value = analogRead(sensor);</td><td>خواندن ولتاژ A0 و تبدیل به عدد ۰ تا ۱۰۲۳ (ADC ده‌بیتی)</td></tr>
+<tr><td class="c">int pwm = map(value,0,1023,0,255);</td><td>تبدیل خطی بازهٔ ۰ تا ۱۰۲۳ به ۰ تا ۲۵۵ (<code>pwm = value×255/1023</code>، تقسیم صحیح)</td></tr>
+<tr><td class="c">if (value &lt; 250) pwm = 0;</td><td>زیر ۲۵۰: LED خاموش</td></tr>
+<tr><td class="c">else if (value &gt; 800) pwm = 255;</td><td>بالای ۸۰۰: LED با حداکثر روشنایی</td></tr>
+<tr><td class="c">analogWrite(led, pwm);</td><td>تولید PWM با دیوتی <code>pwm/255</code> روی پایهٔ ۹</td></tr>
+<tr><td class="c">if (value &gt;= 800) alarm HIGH<br>else alarm LOW</td><td>آلارم برای مقدار ۸۰۰ و بیشتر روشن، در غیر این صورت خاموش</td></tr>
+</table>
+
+<div class="a-title">عملکرد کلی و وضعیت پایه‌ها</div>
+<table>
+<tr><th>مقدار حسگر</th><th>pwm (پایهٔ ۹)</th><th>alarm (پایهٔ ۸)</th></tr>
+<tr><td>۰ تا ۲۴۹</td><td>۰ (خاموش)</td><td>LOW</td></tr>
+<tr><td>۲۵۰ تا ۷۹۹</td><td>map(value) ← از ۶۲ تا ۱۹۹ (روشنایی متناسب با حسگر)</td><td>LOW</td></tr>
+<tr><td>۸۰۰ دقیقاً</td><td>map(800) = ۱۹۹ (چون <code>&gt; 800</code> برقرار نیست)</td><td>HIGH (چون <code>&gt;= 800</code> برقرار است)</td></tr>
+<tr><td>۸۰۱ تا ۱۰۲۳</td><td>۲۵۵ (حداکثر)</td><td>HIGH</td></tr>
+</table>
+<p>برنامه یک «دیمر» با آلارم است: زیر ۲۵۰ خاموش، بین ۲۵۰ و ۸۰۰ روشنایی خطی، بالای ۸۰۰ روشنایی کامل و آلارم فعال. متغیرهای <code>value</code> و <code>pwm</code> در هر بار اجرای <code>loop</code> دوباره محاسبه می‌شوند.</p>
+
+<hr>
+
+<h3>سؤال ۲</h3>
+<div class="a-title">تحلیل خط‌به‌خط</div>
+<table>
+<tr><th>کد</th><th>توضیح</th></tr>
+<tr><td class="c">const int button = 2;<br>const int led = 13;</td><td>کلید روی پایهٔ ۲، LED روی پایهٔ ۱۳</td></tr>
+<tr><td class="c">bool previous = HIGH;</td><td>وضعیت قبلی کلید؛ اولیه HIGH (رها شده)</td></tr>
+<tr><td class="c">bool state = LOW;</td><td>وضعیت LED؛ اولیه LOW (خاموش)</td></tr>
+<tr><td class="c">pinMode(button, INPUT_PULLUP);</td><td>پایهٔ ۲ ورودی با مقاومت pull-up داخلی: رها = HIGH، فشرده = LOW</td></tr>
+<tr><td class="c">pinMode(led, OUTPUT);</td><td>پایهٔ ۱۳ خروجی</td></tr>
+<tr><td class="c">bool current = digitalRead(button);</td><td>خواندن وضعیت فعلی کلید</td></tr>
+<tr><td class="c">if (previous==HIGH &amp;&amp; current==LOW)</td><td>تشخیص لبهٔ پایین‌رونده (لحظهٔ فشرده شدن)</td></tr>
+<tr><td class="c">state = !state;</td><td>معکوس شدن وضعیت LED</td></tr>
+<tr><td class="c">digitalWrite(led, state);</td><td>اعمال <code>state</code> روی پایهٔ ۱۳</td></tr>
+<tr><td class="c">previous = current;</td><td>ذخیرهٔ وضعیت فعلی برای دور بعد</td></tr>
+</table>
+
+<div class="a-title">عملکرد کلی و وضعیت پایه‌ها</div>
+<table>
+<tr><th>رویداد</th><th>previous</th><th>current</th><th>state / LED (پایهٔ ۱۳)</th></tr>
+<tr><td>شروع</td><td>HIGH</td><td>—</td><td>LOW / خاموش</td></tr>
+<tr><td>کلید رها</td><td>HIGH</td><td>HIGH</td><td>بدون تغییر</td></tr>
+<tr><td>لحظهٔ فشردن</td><td>HIGH</td><td>LOW</td><td>معکوس می‌شود</td></tr>
+<tr><td>نگه داشتن کلید</td><td>LOW</td><td>LOW</td><td>بدون تغییر</td></tr>
+<tr><td>لحظهٔ رها کردن</td><td>LOW</td><td>HIGH</td><td>بدون تغییر</td></tr>
+</table>
+<p>برنامه یک کلید «تاگل» است: هر بار فشردن کلید، LED روشن/خاموش می‌شود و نگه داشتن کلید اثری ندارد. چون debounce ندارد، لرزش مکانیکی کلید ممکن است چند بار تاگل ایجاد کند.</p>
+
+<hr>
+
+<h2>بخش دوم: برنامه‌نویسی</h2>
+
+<h3>سؤال ۳</h3>
+<div class="q">دو کلید (پایه‌های ۲ و ۳) و دو LED (پایه‌های ۸ و ۹): کلید اول تنها ← LED اول، کلید دوم تنها ← LED دوم، هر دو کلید ← چشمک‌زدن هر دو با فاصلهٔ ۵۰۰ms، هیچ‌کدام ← هر دو خاموش.</div>
+<div class="a-title">پاسخ</div>
+<pre><code>const int b1 = 2, b2 = 3;
+const int l1 = 8, l2 = 9;
+
+bool blinking = false;
+bool blinkState = LOW;
+unsigned long last = 0;
+
+void setup() {
+  pinMode(b1, INPUT_PULLUP);
+  pinMode(b2, INPUT_PULLUP);
+  pinMode(l1, OUTPUT);
+  pinMode(l2, OUTPUT);
+}
+
+void loop() {
+  bool p1 = (digitalRead(b1) == LOW);
+  bool p2 = (digitalRead(b2) == LOW);
+
+  if (p1 &amp;&amp; p2) {
+    if (!blinking) {              // شروع چشمک‌زدن
+      blinking = true;
+      blinkState = HIGH;
+      last = millis();
+    } else if (millis() - last &gt;= 500) {
+      blinkState = !blinkState;
+      last = millis();
+    }
+    digitalWrite(l1, blinkState);
+    digitalWrite(l2, blinkState);
+  } else {
+    blinking = false;
+    digitalWrite(l1, p1);         // فقط کلید اول
+    digitalWrite(l2, p2);         // فقط کلید دوم
+  }
+}</code></pre>
+
+<hr>
+
+<h3>سؤال ۴</h3>
+<div class="q">شمارش فشردن کلید اول؛ پس از ۵ بار، LED (پایهٔ ۱۳) روشن بماند. کلید دوم: شمارنده صفر و LED خاموش. نگه داشتن کلید اول فقط یک بار شمرده شود.</div>
+<div class="a-title">پاسخ</div>
+<pre><code>const int b1 = 2, b2 = 3;
+const int led = 13;
+
+int count = 0;
+bool previous = HIGH;
+
+void setup() {
+  pinMode(b1, INPUT_PULLUP);
+  pinMode(b2, INPUT_PULLUP);
+  pinMode(led, OUTPUT);
+}
+
+void loop() {
+  bool current = digitalRead(b1);
+
+  if (previous == HIGH &amp;&amp; current == LOW) {   // لبهٔ فشردن
+    if (count &lt; 5) count++;
+    if (count == 5) digitalWrite(led, HIGH);
+  }
+  previous = current;
+
+  if (digitalRead(b2) == LOW) {                 // ریست
+    count = 0;
+    digitalWrite(led, LOW);
+  }
+}</code></pre>
+
+<hr>
+
+<h3>سؤال ۵</h3>
+<div class="q">حسگر روی A0 و فن روی پایهٔ ۸: بیشتر از ۶۰۰ ← روشن، کمتر از ۵۰۰ ← خاموش، بین ۵۰۰ تا ۶۰۰ ← حفظ وضعیت قبلی. وضعیت اولیه خاموش.</div>
+<div class="a-title">پاسخ</div>
+<pre><code>const int sensor = A0;
+const int fan = 8;
+
+bool fanOn = false;
+
+void setup() {
+  pinMode(fan, OUTPUT);
+  digitalWrite(fan, LOW);
+}
+
+void loop() {
+  int value = analogRead(sensor);
+
+  if (value &gt; 600) fanOn = true;
+  else if (value &lt; 500) fanOn = false;
+  // 500..600: بدون تغییر
+
+  digitalWrite(fan, fanOn);
+}</code></pre>
+
+<hr>
+
+<h3>سؤال ۶</h3>
+<div class="q">سه LED (پایه‌های ۸، ۹، ۱۰) و یک کلید (پایهٔ ۲): در ابتدا فقط LED اول روشن؛ با هر فشردن، LED بعدی (به‌صورت چرخشی) روشن و قبلی خاموش.</div>
+<div class="a-title">پاسخ</div>
+<pre><code>const int button = 2;
+const int leds[3] = {8, 9, 10};
+
+int idx = 0;
+bool previous = HIGH;
+
+void setup() {
+  pinMode(button, INPUT_PULLUP);
+  for (int i = 0; i &lt; 3; i++) {
+    pinMode(leds[i], OUTPUT);
+    digitalWrite(leds[i], LOW);
+  }
+  digitalWrite(leds[0], HIGH);
+}
+
+void loop() {
+  bool current = digitalRead(button);
+
+  if (previous == HIGH &amp;&amp; current == LOW) {   // لبهٔ فشردن
+    digitalWrite(leds[idx], LOW);
+    idx = (idx + 1) % 3;
+    digitalWrite(leds[idx], HIGH);
+  }
+  previous = current;
+}</code></pre>
+
+</main>
+</body>
+</html>
