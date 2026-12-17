@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>پاسخ تمرین اسمبلی ۱</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn-Regular.ttf);font-weight:400}
+@font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn-Bold.ttf);font-weight:700}
+@page{size:A4;margin:14mm}
+body{font-family:Vazirmatn,sans-serif;font-size:11pt;line-height:1.8;color:#111;margin:0}
+h1{font-size:17pt;margin:0 0 6px}
+h2{font-size:13pt;margin:18px 0 4px;break-after:avoid}
+p{margin:4px 0}
+pre,code{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+pre{text-align:left;background:#f4f4f4;padding:6px 10px;margin:6px 0;font-size:10pt;line-height:1.5;break-inside:avoid}
+table{border-collapse:collapse;width:100%;margin:6px 0;break-inside:avoid;font-size:10pt}
+th,td{border:1px solid #888;padding:2px 6px;text-align:center}
+td.c,th.c{direction:ltr;font-family:Consolas,monospace}
+td.t{text-align:right;direction:ltr;font-family:Consolas,monospace}
+hr{border:0;border-top:1px solid #aaa;margin:14px 0}
+</style></head><body>
+<h1>پاسخ تمرین اسمبلی ۸۰۸۶ (سری اول)</h1>
+
+<h2>سؤال ۱</h2>
+<p>مقایسهٔ <code>0FFh</code> با ۱ یک بار بدون علامت (FF = ۲۵۵) و یک بار با علامت (FF = ‎−۱) بررسی می‌شود.</p>
+<table><tr><th>دستور</th><th>تغییرات</th></tr>
+<tr><td class="t">MOV AL,0FFh</td><td class="c">AL=FF</td></tr>
+<tr><td class="t">MOV BL,1</td><td class="c">BL=01</td></tr>
+<tr><td class="t">MOV CX,0 / MOV DX,0</td><td class="c">CX=0000, DX=0000</td></tr>
+<tr><td class="t">CMP AL,BL</td><td class="c">FF−01=FE (ثبات‌ها ثابت)؛ CF=0 ZF=0 SF=1 OF=0</td></tr>
+<tr><td class="t">JA unsigned_greater</td><td>CF=0 و ZF=0 است، پرش انجام می‌شود</td></tr>
+<tr><td class="t">MOV CX,1</td><td class="c">CX=0001</td></tr>
+<tr><td class="t">CMP AL,BL</td><td class="c">دوباره: SF=1 OF=0 CF=0 ZF=0</td></tr>
+<tr><td class="t">JL signed_less</td><td>SF≠OF است، پرش انجام می‌شود</td></tr>
+<tr><td class="t">MOV DX,1</td><td class="c">DX=0001</td></tr>
+<tr><td class="t">RET</td><td>پایان</td></tr></table>
+<p><b>نتیجه:</b> AL=FF، BL=01، CX=1 (بزرگ‌تر بدون علامت)، DX=1 (کوچک‌تر با علامت).</p>
+
+<h2>سؤال ۲</h2>
+<p>برنامه با ضرب‌های متوالی (جمع تکراری) مقدار !۷ را می‌سازد. در هر دور AX = AX قبلی × BX.</p>
+<table><tr><th>دستور</th><th>تغییرات</th></tr>
+<tr><td class="t">MOV AX,1 / MOV BX,2</td><td class="c">AX=1, BX=2</td></tr>
+<tr><td class="t">MOV DX,AX</td><td>DX=مقدار قبلی AX</td></tr>
+<tr><td class="t">MOV AX,0</td><td class="c">AX=0</td></tr>
+<tr><td class="t">MOV CX,BX</td><td>CX=BX (تعداد تکرار)</td></tr>
+<tr><td class="t">ADD AX,DX / LOOP multiply</td><td>CX بار: AX+=DX و CX−−، در پایان AX=DX×BX و CX=0</td></tr>
+<tr><td class="t">INC BX</td><td>BX=BX+1</td></tr>
+<tr><td class="t">CMP BX,7 / JLE factorial</td><td>تا وقتی BX ≤ ۷ به factorial برمی‌گردد</td></tr></table>
+<table><tr><th>BX در شروع دور</th><th>DX</th><th>AX پس از دور</th><th>BX پس از INC</th></tr>
+<tr><td>۲</td><td>۱</td><td>۲</td><td>۳</td></tr>
+<tr><td>۳</td><td>۲</td><td>۶</td><td>۴</td></tr>
+<tr><td>۴</td><td>۶</td><td>۲۴</td><td>۵</td></tr>
+<tr><td>۵</td><td>۲۴</td><td>۱۲۰</td><td>۶</td></tr>
+<tr><td>۶</td><td>۱۲۰</td><td>۷۲۰</td><td>۷</td></tr>
+<tr><td>۷</td><td>۷۲۰</td><td>۵۰۴۰</td><td>۸ (خروج)</td></tr></table>
+<p><b>نتیجه:</b> AX=5040 (13B0h)، BX=8، CX=0، DX=720 (2D0h).</p>
+
+<h2>سؤال ۳</h2>
+<p>سه ماسک روی AL=10101100b اعمال می‌شود: AND برای صفر کردن چهار بیت بالا، OR برای یک کردن بیت ۱، XOR برای معکوس کردن بیت ۰.</p>
+<pre>MOV AL, 10101100b   ; AL = 1010 1100
+AND AL, 0Fh         ; AL = 0000 1100
+OR  AL, 02h         ; AL = 0000 1110
+XOR AL, 01h         ; AL = 0000 1111 = 0Fh</pre>
+
+<h2>سؤال ۴</h2>
+<p>عددهای ۱ تا ۱۰ با حلقه بررسی می‌شوند. بیت صفر هر عدد با AND جدا می‌شود و اگر صفر بود (زوج)، BX یکی زیاد می‌شود. نتیجه: BX=5.</p>
+<pre>MOV BX, 0
+MOV AX, 1
+MOV CX, 10
+next:
+    MOV DX, AX
+    AND DX, 1
+    JNZ odd          ; بیت صفر یک است: فرد
+    INC BX
+odd:
+    INC AX
+    LOOP next
+RET</pre>
+
+<h2>سؤال ۵</h2>
+<p>۸<sup>۲</sup> برابر ۸ بار جمع عدد ۸ است. نتیجه: AX=64 (40h).</p>
+<pre>MOV AX, 0
+MOV CX, 8
+again:
+    ADD AX, 8
+    LOOP again
+RET</pre>
+
+<h2>سؤال ۶</h2>
+<p>AX جمله‌ی جاری و BX جمله‌ی قبلی است. هر دور جمله‌ی بعد در AX ساخته می‌شود. ابتدا BX=0 و AX=1 دو جمله‌ی اول هستند و ۶ دور بعدی ۱، ۲، ۳، ۵، ۸، ۱۳ را می‌سازد (AX نهایی ۱۳).</p>
+<pre>MOV BX, 0          ; F0
+MOV AX, 1          ; F1
+MOV CX, 6
+fib:
+    MOV DX, AX     ; نگه داشتن جمله‌ی جاری
+    ADD AX, BX     ; جمله‌ی جدید در AX
+    MOV BX, DX     ; جاری، قبلی می‌شود
+    LOOP fib
+RET</pre>
+<table><tr><th>دور</th><th>۱</th><th>۲</th><th>۳</th><th>۴</th><th>۵</th><th>۶</th></tr>
+<tr><td>AX</td><td>۱</td><td>۲</td><td>۳</td><td>۵</td><td>۸</td><td>۱۳</td></tr></table>
+</body></html>
