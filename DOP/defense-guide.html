@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>راهنمای دفاع از پروژه‌ی NITLang</title>
+<style>
+  body { font-family: Vazirmatn, Tahoma, sans-serif; line-height: 2; max-width: 900px; margin: 2rem auto; padding: 0 1rem; text-align: start; }
+  h1, h2, h3 { line-height: 1.6; }
+  h2 { margin-top: 2.5rem; border-bottom: 1px solid #888; padding-bottom: .3rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #888; padding: .4rem .7rem; vertical-align: top; text-align: start; }
+  pre { direction: ltr; text-align: left; border: 1px solid #888; padding: .8rem; overflow-x: auto; line-height: 1.6; }
+  code { direction: ltr; unicode-bidi: embed; font-family: Consolas, monospace; }
+  .phase { border: 1px solid #888; padding: .2rem 1rem; margin: 1rem 0; break-inside: avoid; }
+  .phase h3 { margin: .5rem 0; }
+  .q { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<h1>راهنمای دفاع از پروژه‌ی NITLang</h1>
+
+<h2>۱. پروژه چیست</h2>
+<p>NITLang یک زبان برنامه‌نویسی آموزشی کوچک است که برای درس «طراحی زبان‌های برنامه‌سازی» ساخته شده. خود زبان و پیاده‌سازی‌اش با TypeScript نوشته شده و به هیچ package بیرونی وابسته نیست.</p>
+<p>زبان سه سبک را با هم دارد: رویه‌ای (متغیر، شرط، حلقه، تابع)، تابعی (lambda، closure، <code>map</code>) و شی‌گرا (class، ارث‌بری، polymorphism). یک type checker ایستا دارد که قبل از اجرا برنامه را بررسی می‌کند، exception دارد، و به‌عنوان قابلیت انتخابی pattern matching هم دارد.</p>
+<p>برنامه را به دو روش می‌شود اجرا کرد: یک Tree-Walk Interpreter که مستقیم درخت برنامه را می‌پیماید، و یک VM که bytecode اجرا می‌کند. هر دو باید خروجی یکسان بدهند و تست‌ها همین را چک می‌کنند.</p>
+
+<h2>۲. پروژه چطور کار می‌کند</h2>
+<p>متن برنامه از یک خط تولید می‌گذرد. هر مرحله ورودی مرحله‌ی قبل را می‌گیرد و چیزی نزدیک‌تر به اجرا تحویل می‌دهد:</p>
+<pre>source -> lexer -> parser -> Surface AST -> desugar -> Core AST -> type checker
+       -> tree-walk interpreter
+       -> bytecode compiler -> VM</pre>
+<ol>
+  <li>lexer متن را به token تبدیل می‌کند.</li>
+  <li>parser از token ها درخت Surface AST می‌سازد.</li>
+  <li>desugar ساختارهای «شیرین» (<code>for</code>، <code>and</code>، <code>or</code>، <code>lambda</code>) را به ساختارهای ساده‌تر Core بازنویسی می‌کند.</li>
+  <li>type checker کل برنامه را قبل از اجرا می‌گردد. اگر خطا باشد هیچ چیزی چاپ نمی‌شود.</li>
+  <li>در آخر یا interpreter درخت Core را اجرا می‌کند، یا compiler آن را به bytecode تبدیل می‌کند و VM اجرایش می‌کند (با flag ‎<code>--vm</code>).</li>
+</ol>
+<p>سه قاعده در کل سیستم ثابت است:</p>
+<ul>
+  <li>خطای static (Syntax و Type) قبل از اجرا پیدا می‌شود. فقط Runtime Error بعد از شروع اجرا رخ می‌دهد و خروجیِ قبل از آن می‌ماند.</li>
+  <li>interpreter و VM مستقیم روی console نمی‌نویسند. خروجی از تابع <code>emit</code> می‌گذرد که <code>run()</code> به آن‌ها می‌دهد.</li>
+  <li>تابع <code>run()</code> هیچ‌وقت throw نمی‌کند. هر خطا به یک <code>RunResult</code> تبدیل می‌شود.</li>
+</ul>
+<p>parser دست‌نویس است: recursive descent برای statement ها و precedence climbing برای expression ها.</p>
+<p>سه نوع خطا داریم و هر کدام خط و ستون دارد:</p>
+<pre>Syntax Error (line 1, col 11): expected an expression but found ')'
+Type Error (line 8, col 13): expected int but got string
+Runtime Error (line 3, col 7): division by zero</pre>
+
+<h2>۳. فاز‌بندی پروژه</h2>
+<p>پروژه در ۱۲ فاز (۰ تا ۱۱) ساخته شد و هر فاز یک commit دارد. یادداشت هر فاز در <code>docs/notes/phase-XX.md</code> هست.</p>
+
+<table>
+<tr><th>فاز</th><th>موضوع</th><th>چیزی که اضافه شد</th></tr>
+<tr><td>۰</td><td>راه‌اندازی</td><td>ساختار پوشه‌ها، سه کلاس خطا، <code>run()</code>، CLI، golden test</td></tr>
+<tr><td>۱</td><td>expression و operator</td><td>lexer، parser، AST، checker و interpreter برای عبارت‌ها</td></tr>
+<tr><td>۲</td><td>متغیر، scope، کنترل جریان</td><td><code>let</code>، <code>if</code>، <code>while</code>، <code>for</code>، desugar، Store و Environment</td></tr>
+<tr><td>۳</td><td>تابع و recursion</td><td><code>func</code>، <code>return</code>، call، نوع تابع</td></tr>
+<tr><td>۴</td><td>lambda، closure، list</td><td><code>lambda</code>، list، <code>map</code></td></tr>
+<tr><td>۵</td><td>reference و حافظه</td><td><code>ref</code> و <code>:=</code></td></tr>
+<tr><td>۶</td><td>type checking ایستا</td><td>مقایسه با جدول صورت پروژه و تست خطاها</td></tr>
+<tr><td>۷</td><td>class و object</td><td><code>class</code>، <code>new</code>، <code>this</code>، method</td></tr>
+<tr><td>۸</td><td>ارث‌بری و polymorphism</td><td><code>extends</code>، override، dynamic dispatch</td></tr>
+<tr><td>۹</td><td>exception</td><td><code>try</code>، <code>catch</code>، <code>throw</code></td></tr>
+<tr><td>۱۰</td><td>VM و extension</td><td>compiler، VM، flag ‎<code>--vm</code>، pattern matching</td></tr>
+<tr><td>۱۱</td><td>مستندات</td><td>README، گزارش، Formal Semantics، Hoare Logic</td></tr>
+</table>
+
+<h3>توضیح هر فاز</h3>
+
+<div class="phase">
+<h3>فاز ۰: راه‌اندازی</h3>
+<p>اسکلت پروژه ساخته شد: پوشه‌ها، <code>tsconfig</code> با حالت strict، سه script (<code>nit</code>، <code>test</code>، <code>typecheck</code>)، و کلاس‌های خطا. تابع <code>run()</code> و CLI هم همین‌جا نوشته شدند، ولی هنوز pipeline خالی بود و هر فایلی بدون خروجی «اجرا» می‌شد. اجراکننده‌ی golden test هم در همین فاز آماده شد.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۱: expression و operator</h3>
+<p>اولین نسخه‌ی کامل pipeline ساخته شد: <code>Lexer</code>، <code>Parser</code>، Surface AST، Core AST، <code>TypeChecker</code> و <code>Interpreter</code>. نوع‌های <code>int</code>، <code>bool</code>، <code>string</code> و operator های حسابی و مقایسه‌ای کار می‌کنند. تقسیم بر صفر یک Runtime Error است.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۲: متغیر، scope و کنترل جریان</h3>
+<p>متغیر (<code>let</code> و انتساب)، <code>if</code>، <code>while</code> و <code>for</code> اضافه شدند. دو کلاس <code>Store</code> (location به value) و <code>Environment</code> (نام به location) همین‌جا ساخته شدند. مرحله‌ی desugar هم از این فاز شروع شد: <code>for</code> به <code>while</code>، و <code>and</code> و <code>or</code> به <code>IfExpr</code> بازنویسی می‌شوند.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۳: تابع و recursion</h3>
+<p>تابع یک مقدار است که کدش را همراه environment محل تعریف نگه می‌دارد. همین environment ذخیره‌شده بعداً پایه‌ی closure می‌شود. checker تعداد و نوع آرگومان‌ها و نوع <code>return</code> را بررسی می‌کند و با تابع <code>alwaysReturns</code> می‌فهمد همه‌ی مسیرها مقدار برمی‌گردانند.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۴: lambda، closure و list</h3>
+<p><code>lambda (x:int) -> x * 2</code> در desugar به تابعی با بدنه‌ی <code>{ return e }</code> تبدیل می‌شود. closure خودبه‌خود کار می‌کند چون هر تابع environment محل تعریفش را نگه می‌دارد. list همگن و immutable است و تنها عمل روی آن <code>map</code> است.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۵: reference و حافظه</h3>
+<p>این فاز کوچک بود چون <code>Store</code> و <code>Environment</code> از قبل آماده بودند. <code>ref a</code> مقدار <code>a</code> را نمی‌خواند و location آن را برمی‌دارد، و <code>b := 20</code> در همان location می‌نویسد. چهار مفهوم صورت پروژه (Value، Memory Location، Variable، Reference) همین‌جا از هم جدا دیده می‌شوند.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۶: static type checking</h3>
+<p>syntax جدیدی اضافه نشد. checker با جدول صورت پروژه مقایسه شد (انتساب، حساب، مقایسه، آرگومان تابع، return، شرط، list) و برای هر ردیف تست خطا نوشته شد. checker کل بلوک‌ها را می‌پیماید، حتی شاخه‌ای که هیچ‌وقت اجرا نمی‌شود، برای همین <code>add(10, "hello")</code> داخل یک <code>if false</code> هم Type Error می‌دهد.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۷: class و object</h3>
+<p>در checker هر class یک <code>ClassInfo</code> با جدول field و method دارد. در زمان اجرا object یک مقدار با field های خودش است و چاپش به شکل <code>&lt;Point&gt;</code> است. <code>init</code> یک method معمولی است که با <code>new</code> صدا زده می‌شود و <code>this</code> به همان object اشاره می‌کند.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۸: ارث‌بری و polymorphism</h3>
+<p>با <code>class Dog extends Animal</code>، جدول method های <code>Dog</code> از یک کپی جدول <code>Animal</code> شروع می‌شود و method هم‌نام جایش را می‌گیرد (override). تابع <code>isAssignable</code> اجازه می‌دهد یک <code>Dog</code> جای <code>Animal</code> بنشیند. چون method از روی object زمان اجرا پیدا می‌شود، dynamic dispatch خودبه‌خود برقرار است.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۹: exception</h3>
+<p><code>throw "msg"</code> یک <code>NitRuntimeError</code> می‌سازد و <code>try/catch</code> آن را می‌گیرد. چون خطاهای خود زبان هم (مثل تقسیم بر صفر) همین نوع‌اند، <code>try</code> آن‌ها را هم می‌گیرد. فقط <code>string</code> قابل throw است. <code>alwaysReturns</code> هم یاد گرفت که <code>throw</code> و <code>try/catch</code> را بشناسد.</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۱۰: bytecode VM و pattern matching</h3>
+<p>دو بخش مستقل داشت. اول backend دوم: <code>Compiler</code> درخت Core را به آرایه‌ای از instruction تبدیل می‌کند و <code>VM</code> (یک stack machine) آن را اجرا می‌کند. دوم قابلیت انتخابی <code>match</code> که literal، <code>_</code> و نام را به‌عنوان pattern می‌پذیرد. VM فقط یک subset از زبان را اجرا می‌کند (عدد، رشته، متغیر، شرط، حلقه، <code>print</code>).</p>
+</div>
+
+<div class="phase">
+<h3>فاز ۱۱: مستندات</h3>
+<p>کدی اضافه نشد. چهار سند نوشته شد: <code>README.md</code>، گزارش پروژه (<code>docs/report.md</code> با ۱۵ بخش)، Formal Semantics (Operational و Denotational) و دو مثال Hoare Logic.</p>
+</div>
+
+<h2>۴. پوشه‌ی src</h2>
+
+<table>
+<tr><th>پوشه یا فایل</th><th>وظیفه</th></tr>
+<tr><td><code>lexer/</code></td><td>متن برنامه را به لیست token تبدیل می‌کند و برای هر token خط و ستون نگه می‌دارد. <code>token.ts</code> کلمه‌های کلیدی و نمادهای زبان را تعریف می‌کند. فاصله و comment را رد می‌کند. کاراکتر ناشناخته Syntax Error است.</td></tr>
+<tr><td><code>parser/</code></td><td>لیست token را به Surface AST تبدیل می‌کند. دست‌نویس است: recursive descent برای statement ها و precedence climbing برای expression ها. اگر ساختار اشتباه باشد Syntax Error می‌دهد.</td></tr>
+<tr><td><code>ast/</code></td><td>فقط شکل نودهای Surface AST را تعریف می‌کند، یعنی هر چیزی که کاربر می‌تواند بنویسد (<code>for</code>، <code>and</code>، <code>lambda</code> و بقیه). منطقی در آن نیست.</td></tr>
+<tr><td><code>desugar/</code></td><td>Surface AST را به Core AST تبدیل می‌کند. چهار ساختار را بازنویسی می‌کند: <code>and</code>، <code>or</code>، <code>for</code> و <code>lambda</code>. بقیه‌ی نودها یک‌به‌یک کپی می‌شوند.</td></tr>
+<tr><td><code>core/</code></td><td>شکل نودهای Core AST را تعریف می‌کند، زبان کوچک‌شده‌ای که نودی برای <code>for</code>، <code>and</code> و <code>or</code> ندارد. type checker، interpreter و compiler فقط همین درخت را می‌بینند.</td></tr>
+<tr><td><code>semantic/</code></td><td>type checker ایستا: <code>checker.ts</code> کل برنامه را قبل از اجرا بررسی می‌کند، <code>types.ts</code> نوع‌ها را تعریف می‌کند و <code>scope.ts</code> جدول نام به type را با لینک به scope بیرونی نگه می‌دارد. خروجی‌اش تأیید یا Type Error است.</td></tr>
+<tr><td><code>interpreter/</code></td><td>Tree-Walk Interpreter. درخت Core را مستقیم می‌پیماید و با کمک Environment و Store اجرا می‌کند. خروجی را از تابع <code>emit</code> می‌فرستد. return و throw را هم مدیریت می‌کند.</td></tr>
+<tr><td><code>runtime/</code></td><td>چیزهای مشترک زمان اجرا: <code>values.ts</code> (انواع مقدار)، <code>environment.ts</code> (نام به location)، <code>store.ts</code> (location به value)، <code>format.ts</code> (شکل چاپ) و <code>arithmetic.ts</code> (operator ها، مشترک بین interpreter و VM).</td></tr>
+<tr><td><code>bytecode/</code></td><td>backend دوم. <code>instructions.ts</code> مجموعه‌ی instruction ها را تعریف می‌کند، <code>compiler.ts</code> درخت Core را به bytecode ترجمه می‌کند و <code>vm.ts</code> یک stack machine است که آن را اجرا می‌کند.</td></tr>
+<tr><td><code>errors/</code></td><td>سه کلاس خطا (Syntax، Type، Runtime) که همه از <code>NitError</code> ارث می‌برند. <code>format.ts</code> خط خطا را به شکل <code>Type Error (line 3, col 5): message</code> می‌سازد.</td></tr>
+<tr><td><code>index.ts</code></td><td>تابع <code>run()</code> که مرحله‌ها را به ترتیب صدا می‌زند و هر خطا را به <code>RunResult</code> تبدیل می‌کند. هیچ‌وقت throw نمی‌کند.</td></tr>
+<tr><td><code>cli.ts</code></td><td>خط فرمان. فایل را می‌خواند، <code>run()</code> را صدا می‌زند، خروجی را روی stdout و خطا را روی stderr می‌نویسد. exit code موفق <code>0</code> و خطا <code>1</code> است.</td></tr>
+</table>
+
+<p>پوشه‌های بیرون از src:</p>
+<ul>
+  <li><code>examples/</code>: برنامه‌های نمونه، از <code>01-expressions.nit</code> تا <code>10-match.nit</code>.</li>
+  <li><code>tests/</code>: golden test ها. هر تست یک فایل <code>.nit</code> و یک <code>.expected</code> دارد (و برای برنامه‌ی خطادار یک <code>.error</code>). هر برنامه دو بار اجرا می‌شود، یک بار روی interpreter و یک بار روی VM.</li>
+  <li><code>docs/</code>: گزارش، semantics، Hoare Logic و یادداشت فازها.</li>
+</ul>
+
+<h3>چرا Surface و Core جدا هستند</h3>
+<p>اگر checker، interpreter و compiler همه با هر ساختار سطح‌بالا کار می‌کردند، هر کدام باید <code>for</code> و <code>and</code> و <code>lambda</code> را جدا پیاده می‌کردند. با desugar، این سه مرحله فقط یک زبان کوچک را می‌شناسند و کد کمتر و مطمئن‌تری دارند.</p>
+
+<h2>۵. چطور با NitLang کد بنویسیم</h2>
+
+<h3>چطور کد را اجرا کنیم</h3>
+<p>پیش‌نیاز: Node.js نسخه‌ی ۲۲ به بالا و pnpm. دستورها را در پوشه‌ی اصلی پروژه (کنار <code>package.json</code>) بزنید.</p>
+<ol>
+  <li>نصب وابستگی‌ها (فقط بار اول):
+<pre>pnpm install</pre></li>
+  <li>یک فایل با پسوند <code>.nit</code> بسازید، مثلاً <code>hello.nit</code>:
+<pre>let x = 2 + 3
+print(x)
+print("hello")</pre></li>
+  <li>اجرا با Tree-Walk Interpreter:
+<pre>pnpm nit run hello.nit</pre></li>
+  <li>اجرا روی VM (bytecode):
+<pre>pnpm nit run hello.nit --vm</pre></li>
+  <li>اجرای برنامه‌های نمونه:
+<pre>pnpm nit run examples/01-expressions.nit
+pnpm nit run examples/07-classes.nit
+pnpm nit run examples/10-match.nit
+pnpm nit run examples/10-vm.nit --vm</pre></li>
+  <li>اجرای تست‌ها و بررسی نوع‌های TypeScript:
+<pre>pnpm test
+pnpm typecheck</pre></li>
+</ol>
+<p>خروجی برنامه روی stdout و خط خطا روی stderr نوشته می‌شود. exit code در حالت موفق <code>0</code> و در صورت خطا <code>1</code> است. برای نمایش خطا می‌توانید <code>examples/06-type-errors.nit</code> را اجرا کنید: قبل از اجرا Type Error می‌دهد و هیچ چیزی چاپ نمی‌شود.</p>
+<p>توجه: <code>--vm</code> فقط یک subset از زبان را اجرا می‌کند (عدد، رشته، متغیر، شرط، حلقه، <code>print</code>). برای class و تابع و exception از حالت عادی استفاده کنید.</p>
+
+<h3>قواعد کلی</h3>
+<ul>
+  <li>نقطه‌ویرگول نداریم و newline معنای خاصی ندارد.</li>
+  <li>comment با <code>//</code> شروع می‌شود تا آخر خط.</li>
+  <li>چاپ با <code>print(...)</code> است.</li>
+  <li>نوع‌ها: <code>int</code>، <code>bool</code>، <code>string</code>. رشته بین <code>"</code> است و escape ندارد.</li>
+</ul>
+
+<h3>متغیر و شرط و حلقه</h3>
+<pre>let x = 10
+let y:int = 5
+x = x + y
+print(x)                // 15
+
+if x > 10 then {
+    print("big")
+} else {
+    print("small")
+}
+
+let i = 0
+while i < 3 do {
+    i = i + 1
+}
+
+for k in range(0, 5) {  // 0 تا 4
+    print(k)
+}
+
+print(x > 3 and y &lt; 10)</pre>
+
+<h3>تابع، lambda و closure</h3>
+<pre>func add(a:int, b:int):int = {
+    return a + b
+}
+print(add(2, 3))        // 5
+
+let double = lambda (x:int) -> x * 2
+print(map(double, [1, 2, 3]))   // [2, 4, 6]
+
+func makeCounter() = {
+    let count = 0
+    func next():int = {
+        count = count + 1
+        return count
+    }
+    return next
+}
+let c = makeCounter()
+print(c())              // 1
+print(c())              // 2</pre>
+
+<h3>reference</h3>
+<pre>let a = 10
+let b = ref a
+b := 20
+print(a)                // 20</pre>
+
+<h3>class و ارث‌بری</h3>
+<pre>class Animal {
+    func speak() = { print("...") }
+}
+
+class Dog extends Animal {
+    func speak() = { print("Woof") }
+}
+
+class Point {
+    let x:int
+    let y:int
+    func init(a:int, b:int) = {
+        this.x = a
+        this.y = b
+    }
+}
+
+let p = new Point(2, 3)
+print(p.x)              // 2
+
+let pet:Animal = new Dog()
+pet.speak()             // Woof</pre>
+
+<h3>exception و match</h3>
+<pre>try {
+    print(10 / 0)
+} catch e {
+    print(e)            // division by zero
+}
+
+throw "my error"        // فقط string
+
+func name(n:int):string = {
+    return match n {
+        case 0 -> "zero"
+        case 1 -> "one"
+        case _ -> "many"
+    }
+}</pre>
+
+<h3>خطای نوع</h3>
+<pre>let x:int = "hello"     // Type Error (line 1, col 13): expected int but got string</pre>
+
+<h2>۶. سؤال‌های محتمل در دفاع</h2>
+
+<div class="q"><b>چرا دو backend؟</b><br>
+صورت پروژه یک اجرای مستقیم می‌خواهد و یک VM به‌عنوان قابلیت پیشرفته. با دو backend می‌توان رفتار یکسان را تست کرد و فرق «تفسیر درخت» و «اجرای bytecode» را نشان داد.</div>
+
+<div class="q"><b>closure چطور کار می‌کند؟</b><br>
+هر تابع موقع تعریف، environment همان‌جا را در مقدارش ذخیره می‌کند. موقع call یک environment جدید بالای آن می‌سازد. پس <code>count</code> در <code>makeCounter</code> بعد از برگشتن تابع هم زنده می‌ماند.</div>
+
+<div class="q"><b>فرق Value و Location و Variable و Reference چیست؟</b><br>
+Value نتیجه‌ی یک expression است. Location یک خانه‌ی Store است. Variable نامی در Environment است که به یک location وصل شده. Reference یک value است که خودش یک location نگه می‌دارد.</div>
+
+<div class="q"><b>چرا type checker قبل از اجرا کار می‌کند؟</b><br>
+تا برنامه‌ی دارای خطای نوع هیچ چیزی چاپ نکند. checker همه‌ی بلوک‌ها را می‌گردد، پس خطا در شاخه‌ای که اجرا نمی‌شود هم پیدا می‌شود.</div>
+
+<div class="q"><b>polymorphism چطور پیاده شده؟</b><br>
+در checker، <code>isAssignable</code> اجازه می‌دهد زیرکلاس جای والد بنشیند. در interpreter، method از جدول class واقعیِ object پیدا می‌شود، نه از type اعلام‌شده. برای همین <code>animal.speak()</code> برای یک <code>Dog</code>، <code>Woof</code> چاپ می‌کند.</div>
+
+<div class="q"><b>extension شما چیست؟</b><br>
+Pattern Matching با <code>match</code>. pattern می‌تواند literal، <code>_</code> یا یک نام باشد. exhaustive بودن بررسی نمی‌شود.</div>
+
+<div class="q"><b>Formal Semantics را نشان بدهید.</b><br>
+<code>docs/semantics.md</code>. نماد <code>ρ</code> همان Environment و <code>σ</code> همان Store است. هر حکم به شکل <code>⟨e, ρ, σ⟩ ⇓ ⟨v, σ'⟩</code> است و قانون‌ها همان کاری را می‌کنند که <code>interpreter.ts</code> می‌کند.</div>
+
+<h2>۷. محدودیت‌های شناخته‌شده</h2>
+<p>بهتر است خودتان قبل از سؤال داور بگویید:</p>
+<ul>
+  <li>اپراتور <code>%</code> و <code>not</code> و <code>else if</code> وجود ندارد.</li>
+  <li><code>int</code> همان number جاوااسکریپت است و overflow بررسی نمی‌شود.</li>
+  <li>mutual recursion ممکن نیست و تابع باید قبل از استفاده تعریف شده باشد.</li>
+  <li>روی list فقط <code>map</code> داریم. indexing و list خالی نداریم.</li>
+  <li>خواندن از طریق reference (deref) وجود ندارد.</li>
+  <li><code>super</code>، access modifier و <code>finally</code> نداریم. class فقط در top level تعریف می‌شود.</li>
+  <li>عمق recursion حدود ۶۰۰ call است و Garbage Collection نداریم.</li>
+  <li>VM فقط subset بخش ۱۰ گزارش را اجرا می‌کند (بدون تابع، class و exception).</li>
+  <li>فقط اولین خطای برنامه گزارش می‌شود.</li>
+</ul>
+
+</body>
+</html>
