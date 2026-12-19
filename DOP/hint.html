@@ -1,0 +1,1296 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>سفر یک درخواست</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300..900&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#fbfcfd; --surface-2:#e5ebef; --sunk:#dde5ea;
+  --ink:#121c26; --ink-2:#3e4e5b; --muted:#6a7a88;
+  --line:#ccd6dd; --line-2:#b0bfca;
+  --net:#08666d; --net-soft:#d4eaec; --net-line:#8cc4c8;
+  --render:#463cab; --render-soft:#e1dff8; --render-line:#b2abe8;
+  --warn:#993719; --warn-soft:#f7e2d9; --warn-line:#e0a88f;
+  --ok:#28603f; --ok-soft:#d9edE1; --ok-line:#9ac9ad;
+  --code-bg:#0f1a22; --code-ink:#d6e3ea; --code-dim:#7d94a3; --code-key:#7fd6c4; --code-str:#e8b98a; --code-line:#223642;
+  --shadow:0 1px 2px rgba(18,28,38,.06), 0 8px 24px -16px rgba(18,28,38,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1319; --surface:#141d25; --surface-2:#1a242d; --sunk:#101920;
+    --ink:#e2eaf0; --ink-2:#b2c1cc; --muted:#8395a2;
+    --line:#25323c; --line-2:#33444f;
+    --net:#57c6cc; --net-soft:#0c2b2f; --net-line:#1d4d52;
+    --render:#a79ef7; --render-soft:#1d1b40; --render-line:#3a3573;
+    --warn:#e79778; --warn-soft:#331c14; --warn-line:#5e372a;
+    --ok:#6fc793; --ok-soft:#122a1d; --ok-line:#2b4f38;
+    --code-bg:#0a1219; --code-ink:#cfdde5;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -18px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1319; --surface:#141d25; --surface-2:#1a242d; --sunk:#101920;
+  --ink:#e2eaf0; --ink-2:#b2c1cc; --muted:#8395a2;
+  --line:#25323c; --line-2:#33444f;
+  --net:#57c6cc; --net-soft:#0c2b2f; --net-line:#1d4d52;
+  --render:#a79ef7; --render-soft:#1d1b40; --render-line:#3a3573;
+  --warn:#e79778; --warn-soft:#331c14; --warn-line:#5e372a;
+  --ok:#6fc793; --ok-soft:#122a1d; --ok-line:#2b4f38;
+  --code-bg:#0a1219; --code-ink:#cfdde5;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -18px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  direction:rtl; background:var(--bg); color:var(--ink);
+  font-family:"Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size:16px; line-height:1.85; margin:0;
+  -webkit-text-size-adjust:100%;
+}
+code,kbd,pre,.mono{font-family:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; font-variant-ligatures:none}
+.wrap{max-width:1000px; margin-inline:auto; padding-inline:20px; padding-block:0}
+.col{max-width:760px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:env(safe-area-inset-top, 0px); z-index:40;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:saturate(140%) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{display:flex; align-items:center; gap:14px; min-height:54px; flex-wrap:wrap; padding-block:8px}
+.brandmark{display:flex; align-items:center; gap:9px; font-weight:800; font-size:14.5px; letter-spacing:-.01em; white-space:nowrap}
+.brandmark .dot{width:9px; height:9px; border-radius:50%; background:var(--net); box-shadow:0 0 0 4px var(--net-soft)}
+.navchips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-inline-start:auto; padding-block:2px}
+.navchips::-webkit-scrollbar{display:none}
+.navchips a{
+  flex:none; text-decoration:none; color:var(--ink-2); font-size:13px; font-weight:600;
+  padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:var(--surface); white-space:nowrap;
+}
+.navchips a:hover{border-color:var(--line-2); color:var(--ink)}
+.navchips a:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--net); outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{padding-block:54px 34px; border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,5.6vw,48px); line-height:1.25; font-weight:900; letter-spacing:-.02em; margin:0 0 14px; text-wrap:balance}
+.kicker{font-size:12.5px; font-weight:700; letter-spacing:.14em; color:var(--net); margin:0 0 14px}
+.lede{font-size:clamp(16px,2.2vw,18.5px); color:var(--ink-2); margin:0; max-width:64ch}
+.metabar{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px}
+.metabar span{
+  font-size:12.5px; font-weight:600; color:var(--ink-2); background:var(--surface);
+  border:1px solid var(--line); border-radius:8px; padding:5px 10px;
+}
+.metabar span b{color:var(--ink); font-weight:800}
+
+/* ---------- sections ---------- */
+section{padding-block:48px; border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.sechead{display:flex; align-items:baseline; gap:12px; margin-bottom:6px}
+.secnum{
+  font-size:12px; font-weight:800; color:var(--net); background:var(--net-soft);
+  border:1px solid var(--net-line); border-radius:7px; padding:2px 9px; flex:none;
+}
+h2{font-size:clamp(23px,3.6vw,32px); line-height:1.35; font-weight:850; letter-spacing:-.015em; margin:0; text-wrap:balance}
+.secsub{color:var(--muted); font-size:14.5px; margin:8px 0 26px; max-width:68ch}
+h3{font-size:19.5px; font-weight:800; line-height:1.5; margin:36px 0 10px; letter-spacing:-.01em}
+h4{font-size:16px; font-weight:800; margin:22px 0 8px}
+p{margin:0 0 14px}
+.col p, .col ul, .col ol{max-width:66ch}
+a{color:var(--net); text-underline-offset:3px}
+
+/* ---------- generic bits ---------- */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; box-shadow:var(--shadow)}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px}
+.grid3{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px}
+ul,ol{padding-inline-start:1.3em; margin:0 0 14px}
+li{margin-bottom:7px}
+li::marker{color:var(--muted)}
+b,strong{font-weight:800}
+.dim{color:var(--muted)}
+.mono-i{font-family:"JetBrains Mono", monospace; font-size:.88em; direction:ltr; unicode-bidi:isolate; background:var(--surface-2); border:1px solid var(--line); border-radius:5px; padding:1px 5px; white-space:nowrap}
+.en{direction:ltr; unicode-bidi:isolate; display:inline-block}
+
+/* callouts */
+.note{border-radius:12px; padding:16px 18px; margin:20px 0; border:1px solid; font-size:15px}
+.note p:last-child{margin-bottom:0}
+.note .nt{display:block; font-size:12.5px; font-weight:800; letter-spacing:.06em; margin-bottom:6px}
+.note.warn{background:var(--warn-soft); border-color:var(--warn-line); color:var(--ink)}
+.note.warn .nt{color:var(--warn)}
+.note.net{background:var(--net-soft); border-color:var(--net-line)}
+.note.net .nt{color:var(--net)}
+.note.render{background:var(--render-soft); border-color:var(--render-line)}
+.note.render .nt{color:var(--render)}
+.note.ok{background:var(--ok-soft); border-color:var(--ok-line)}
+.note.ok .nt{color:var(--ok)}
+
+/* code */
+pre{
+  direction:ltr; text-align:left; background:var(--code-bg); color:var(--code-ink);
+  border:1px solid var(--code-line); border-radius:12px; padding:16px 18px; overflow-x:auto;
+  font-size:12.8px; line-height:1.75; margin:14px 0; tab-size:2;
+}
+pre b{color:var(--code-key); font-weight:400}
+pre i{color:var(--code-str); font-style:normal}
+pre u{color:var(--code-dim); text-decoration:none}
+.filename{
+  direction:ltr; text-align:left; font-family:"JetBrains Mono",monospace; font-size:11.5px; font-weight:700;
+  color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-bottom:none;
+  border-radius:10px 10px 0 0; padding:6px 14px; display:block; margin-top:16px;
+}
+.filename + pre{margin-top:0; border-radius:0 0 12px 12px}
+
+/* tables */
+.tw{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:520px}
+th,td{padding:9px 13px; text-align:right; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.65}
+thead th{background:var(--surface-2); font-size:12.5px; font-weight:800; color:var(--ink-2); white-space:nowrap; position:sticky; top:0}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{font-variant-numeric:tabular-nums; white-space:nowrap}
+td code{font-size:12px; direction:ltr; unicode-bidi:isolate; display:inline-block; white-space:nowrap}
+
+/* depth + time badges */
+.b{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:800; border-radius:6px; padding:2px 7px; white-space:nowrap; border:1px solid}
+.b-line{background:var(--surface-2); border-color:var(--line); color:var(--muted)}
+.b-slide{background:var(--net-soft); border-color:var(--net-line); color:var(--net)}
+.b-block{background:var(--render-soft); border-color:var(--render-line); color:var(--render)}
+.b-skip{background:var(--warn-soft); border-color:var(--warn-line); color:var(--warn)}
+.b-min{background:transparent; border-color:var(--line-2); color:var(--ink-2); font-variant-numeric:tabular-nums}
+
+/* ---------- route / station map ---------- */
+.route{list-style:none; padding:0; margin:22px 0 0; position:relative}
+.route::before{content:""; position:absolute; inset-block:14px 14px; inset-inline-start:15px; width:2px; background:linear-gradient(var(--net-line), var(--render-line))}
+.stop{display:grid; grid-template-columns:32px 1fr; gap:14px; margin:0 0 12px; position:relative}
+.stop-mark{
+  width:32px; height:32px; border-radius:50%; flex:none; display:grid; place-items:center;
+  font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;
+  background:var(--surface); border:2px solid var(--net-line); color:var(--net); z-index:1;
+}
+.stop[data-side="render"] .stop-mark{border-color:var(--render-line); color:var(--render)}
+.stop[data-side="back"] .stop-mark{border-color:var(--line-2); color:var(--muted)}
+.stop-body{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-width:0}
+.stop h4{margin:0 0 4px; font-size:15.5px; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.stop h4 .who{font-size:11px; font-weight:800; padding:1px 7px; border-radius:5px; border:1px solid}
+.who.n{background:var(--net-soft); border-color:var(--net-line); color:var(--net)}
+.who.r{background:var(--render-soft); border-color:var(--render-line); color:var(--render)}
+.stop p{margin:0; font-size:14.2px; color:var(--ink-2); line-height:1.75}
+.tuple{margin-top:10px; display:grid; gap:4px; background:var(--sunk); border:1px solid var(--line); border-radius:9px; padding:9px 11px; overflow-x:auto}
+.tuple div{display:flex; gap:9px; align-items:center; font-size:12px; white-space:nowrap}
+.tuple .tk{flex:none; font-size:10.5px; font-weight:800; color:var(--muted); width:3.6em}
+.tuple code{direction:ltr; unicode-bidi:isolate; color:var(--ink)}
+.tuple .hl{color:var(--net); font-weight:700}
+.tuple .hr{color:var(--render); font-weight:700}
+
+/* ---------- content map ---------- */
+.topic{border:1px solid var(--line); border-radius:13px; background:var(--surface); margin:16px 0; overflow:hidden}
+.topic > summary{
+  list-style:none; cursor:pointer; padding:14px 18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+  background:var(--surface-2); font-weight:800; font-size:16px;
+}
+.topic > summary::-webkit-details-marker{display:none}
+.topic > summary::after{content:"▾"; margin-inline-start:auto; color:var(--muted); font-size:13px; transition:transform .18s}
+.topic[open] > summary::after{transform:rotate(180deg)}
+.topic > summary .tag{font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:6px; border:1px solid}
+.tag.n{background:var(--net-soft); border-color:var(--net-line); color:var(--net)}
+.tag.r{background:var(--render-soft); border-color:var(--render-line); color:var(--render)}
+.topic-in{padding:6px 18px 18px}
+.point{display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:12px 0; border-bottom:1px dashed var(--line); align-items:start}
+.point:last-child{border-bottom:none}
+.point .pt{font-weight:700; font-size:15px; margin:0 0 3px}
+.point .pd{font-size:13.8px; color:var(--ink-2); margin:0; line-height:1.72}
+.point .badges{display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-start; align-content:start}
+@media (max-width:560px){ .point{grid-template-columns:1fr} }
+
+/* ---------- demo steps ---------- */
+.step{border:1px solid var(--line); border-radius:13px; background:var(--surface); margin:18px 0; overflow:hidden}
+.step-h{display:flex; gap:11px; align-items:center; padding:13px 17px; background:var(--surface-2); border-bottom:1px solid var(--line); flex-wrap:wrap}
+.step-h .n{width:26px; height:26px; border-radius:7px; display:grid; place-items:center; background:var(--ink); color:var(--bg); font-size:12.5px; font-weight:800; flex:none}
+.step-h h3{margin:0; font-size:16.5px}
+.step-h .t{margin-inline-start:auto; font-size:12px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums}
+.step-b{padding:4px 17px 16px}
+.row{display:grid; grid-template-columns:96px 1fr; gap:12px; padding:12px 0; border-bottom:1px dashed var(--line); align-items:start}
+.row:last-child{border-bottom:none}
+.row > .k{font-size:11.5px; font-weight:800; color:var(--muted); padding-top:4px; line-height:1.6}
+.row > .v{font-size:14.4px; color:var(--ink-2); line-height:1.78; min-width:0}
+.row > .v p{margin:0 0 8px} .row > .v p:last-child{margin:0}
+.row.say > .v{color:var(--ink); border-inline-start:3px solid var(--net-line); padding-inline-start:12px; font-size:14.8px}
+.row.risk > .k{color:var(--warn)}
+@media (max-width:560px){ .row{grid-template-columns:1fr; gap:4px} .row > .k{padding-top:0} }
+
+/* ---------- slide list ---------- */
+.slides{display:grid; gap:9px; margin:18px 0}
+.sl{display:grid; grid-template-columns:38px 1fr; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:12px 14px}
+.sl > .no{font-size:12.5px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; padding-top:2px}
+.sl h4{margin:0 0 3px; font-size:15.2px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.sl .msg{margin:0 0 6px; font-size:13.8px; color:var(--ink-2); line-height:1.7}
+.sl .vis{margin:0; font-size:12.5px; color:var(--muted)}
+.sl .vis b{color:var(--ink-2); font-weight:700}
+.sl[data-p="1"]{border-inline-start:3px solid var(--net)}
+.sl[data-p="2"]{border-inline-start:3px solid var(--render)}
+.sl[data-p="0"]{border-inline-start:3px solid var(--line-2)}
+
+/* ---------- faq ---------- */
+.qa{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none; cursor:pointer; padding:14px 2px; font-weight:700; font-size:15.6px; display:flex; gap:10px; align-items:flex-start; line-height:1.7}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"؟"; flex:none; width:22px; height:22px; border-radius:6px; background:var(--net-soft); color:var(--net); border:1px solid var(--net-line); display:grid; place-items:center; font-size:12px; font-weight:800; margin-top:4px}
+.qa[open] summary{color:var(--net)}
+.qa .ans{padding:0 34px 16px; font-size:14.6px; color:var(--ink-2); line-height:1.8}
+.qa .ans p{margin:0 0 10px} .qa .ans p:last-child{margin:0}
+
+/* ---------- myths ---------- */
+.myth{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:15px 17px; display:grid; gap:9px}
+.myth .m{display:flex; gap:9px; font-size:14.6px; font-weight:700; line-height:1.7}
+.myth .m::before{content:"✕"; flex:none; color:var(--warn); font-weight:900; margin-top:1px}
+.myth .c{display:flex; gap:9px; font-size:14.2px; color:var(--ink-2); line-height:1.78}
+.myth .c::before{content:"✓"; flex:none; color:var(--ok); font-weight:900; margin-top:1px}
+
+/* ---------- sources ---------- */
+.src{display:grid; gap:7px; margin:12px 0 0; padding:0; list-style:none}
+.src li{display:flex; gap:10px; align-items:baseline; font-size:14.3px; margin:0}
+.src .lbl{flex:none; font-size:11px; font-weight:800; color:var(--muted); width:5.4em}
+.src a{word-break:break-word}
+
+.foot{padding-block:36px 56px; color:var(--muted); font-size:13.5px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
+</style>
+
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brandmark"><span class="dot"></span>راهنمای آماده‌سازی ارائه</div>
+    <nav class="navchips" aria-label="فهرست">
+      <a href="#roshan">روایت</a>
+      <a href="#masir">مسیر درخواست</a>
+      <a href="#naghshe">نقشه‌ی محتوا</a>
+      <a href="#demo">دمو</a>
+      <a href="#eslaid">اسلایدها</a>
+      <a href="#zaman">زمان‌بندی</a>
+      <a href="#porsesh">پرسش‌ها</a>
+      <a href="#khata">خطاهای رایج</a>
+      <a href="#manabe">منابع</a>
+    </nav>
+  </div>
+</div>
+
+<header class="wrap hero">
+  <p class="kicker">طراحی زبان‌های برنامه‌نویسی · دانشگاه صنعتی نوشیروانی بابل</p>
+  <h1>سفر یک درخواست: از کلید Enter تا پیکسل</h1>
+  <p class="lede">یک ارائه‌ی دونفره درباره‌ی پنج موضوع که در واقع یک موضوع‌اند — NAT، Reverse Proxy، Nginx، SSR و CSR در برابر SSR، همه روی مسیر یک درخواست HTTP چیده شده‌اند. این سند همه‌چیزِ لازم برای ساختن آن ارائه را دارد: روایت، نقشه‌ی محتوا با عمق و زمان هر بند، سناریوی دمو، فهرست اسلایدها، و پاسخ به پرسش‌هایی که احتمالاً پرسیده می‌شود.</p>
+  <div class="metabar">
+    <span>مدت: <b>۶۰ تا ۹۰ دقیقه</b></span>
+    <span>ارائه‌دهندگان: <b>۲ نفر</b></span>
+    <span>موضوع‌ها: <b>۲۵۱ · ۲۱۴ · ۲۱۳ · ۷۱ · ۷۲</b></span>
+    <span>ستون فکری: <b>ترجمه‌ی آدرس در دو لایه</b></span>
+  </div>
+</header>
+<section id="roshan" class="wrap">
+  <div class="sechead"><span class="secnum">۰۱</span><h2>خط روایت</h2></div>
+  <p class="secsub">ارائه یک داستان دارد، نه پنج فصل. این بخش را هر دو نفر باید از بر باشند، چون جمله‌های گذار همان چیزی است که پنج موضوع را به هم می‌دوزد.</p>
+
+  <div class="col">
+    <p>یک آدرس در نوار مرورگر می‌نویسیم و <kbd class="mono-i">Enter</kbd> می‌زنیم. از این لحظه تا وقتی متن روی صفحه ظاهر شود، درخواست ما از چند ایستگاه رد می‌شود و <b>در هیچ‌کدام دست‌نخورده نمی‌ماند</b>. دو تا از این ایستگاه‌ها کار یکسانی می‌کنند: آدرس را عوض می‌کنند و خودشان را جای طرف مقابل جا می‌زنند. یکی روتر خانگی است که در لایه‌ی شبکه روی <span class="en mono-i">IP</span> و پورت این کار را می‌کند و اسمش <b>NAT</b> است. دیگری سروری در دیتاسنتر است که در لایه‌ی اپلیکیشن روی نام میزبان و مسیر همین کار را می‌کند و اسمش <b>Reverse Proxy</b> است؛ و پرکاربردترین پیاده‌سازی‌اش <b>Nginx</b> است.</p>
+    <p>وقتی درخواست بالاخره به اپلیکیشن می‌رسد، یک پرسش تازه پیدا می‌شود که دیگر ربطی به شبکه ندارد: <b>آن <span class="en">HTML</span> که قرار است برگردد، کجا ساخته می‌شود؟</b> اگر روی سرور ساخته شود، <b>SSR</b> است؛ اگر سرور یک پوسته‌ی تقریباً خالی بفرستد و مرورگر با جاوااسکریپت آن را پر کند، <b>CSR</b> است. این تصمیم مسیر برگشت را کاملاً عوض می‌کند: چه چیزی توی بسته‌های برگشتی هست، کاربر کِی اولین پیکسل معنی‌دار را می‌بیند، و چه کسی هزینه‌ی پردازش را می‌دهد.</p>
+    <p>پس روایت یک خط است: <b>بسته می‌رود، در هر ایستگاه ترجمه می‌شود، در انتهای خط رندر می‌شود، و برمی‌گردد.</b> پنج موضوع ما پنج ایستگاه روی همین خط‌اند.</p>
+  </div>
+
+  <div class="note net">
+    <span class="nt">ستون فکری ارائه — این جمله باید دست‌کم سه بار در ارائه تکرار شود</span>
+    <p>«NAT و Reverse Proxy یک کار می‌کنند در دو لایه. NAT روی <span class="en mono-i">IP:port</span> ترجمه می‌کند و جدولش را بر اساس <span class="en">5-tuple</span> نگه می‌دارد. Reverse Proxy روی <span class="en mono-i">Host</span> و <span class="en mono-i">path</span> ترجمه می‌کند و جدولش همان بلوک‌های <span class="en mono-i">server</span> و <span class="en mono-i">location</span> است. هر دو واسطه‌اند، هر دو توپولوژی پشت خودشان را پنهان می‌کنند، و هر دو باعث می‌شوند سرویس پشت‌شان مستقیماً قابل آدرس‌دهی نباشد.»</p>
+  </div>
+
+  <h3>جمله‌های گذار</h3>
+  <p class="dim" style="font-size:14px">این جمله‌ها را عیناً حفظ کنید. اگر یادتان رفت، ارائه به پنج بخشِ جدا تبدیل می‌شود و دقیقاً همان‌جاست که نمره از دست می‌رود.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th style="width:24%">گذار</th><th>جمله‌ای که گفته می‌شود</th></tr></thead>
+      <tbody>
+        <tr><td><b>مقدمه ← NAT</b></td><td>«بسته‌ی ما هنوز از خانه بیرون نرفته، ولی همین‌جا اولین دروغ گفته می‌شود: آدرسی که روی بسته نوشته شده، آدرس لپ‌تاپ من نیست.»</td></tr>
+        <tr><td><b>NAT ← Reverse Proxy</b></td><td>«روتر خانگی برای اینکه هزاران دستگاه پشت یک <span class="en">IP</span> جا شوند، آدرس را ترجمه کرد. حالا برویم آن‌سوی اینترنت؛ آنجا هم یک نفر دقیقاً به همین دلیل نشسته و آدرس ترجمه می‌کند — فقط این‌بار نه روی <span class="en">IP</span>، بلکه روی نام دامنه.»</td></tr>
+        <tr><td><b>Reverse Proxy ← Nginx</b></td><td>«تا اینجا گفتیم <em>چه کسی</em> باید آنجا بنشیند و <em>چرا</em>. حالا ببینیم آن <em>یک نفر</em> در عمل چیست و فایل پیکربندی‌اش چه شکلی است.»</td></tr>
+        <tr><td><b>Nginx ← SSR</b></td><td>«خط <span class="en mono-i">proxy_pass http://127.0.0.1:3000;</span> را دیدید. تا اینجا کار نفر اول تمام است؛ بسته رسید به مقصد. حالا پشت آن پورت 3000 چه خبر است؟ آنجا یک فرایند Node نشسته که باید تصمیم بگیرد <span class="en">HTML</span> را از کجا بیاورد.»</td></tr>
+        <tr><td><b>SSR ← CSR در برابر SSR</b></td><td>«دیدیم سرور چطور <span class="en">HTML</span> را می‌سازد. ولی سال‌ها همه این کار را <em>نمی‌کردند</em> و اپلیکیشن‌ها کاملاً سالم بودند. پس بیایید ببینیم اگر این کار را نکنیم چه اتفاقی می‌افتد و چرا برگشتیم سراغش.»</td></tr>
+        <tr><td><b>مقایسه ← دمو</b></td><td>«همه‌ی این‌ها را می‌شود در ده دقیقه روی همین لپ‌تاپ دید. مسیر را از اول می‌رویم، این‌بار با ترمینال باز.»</td></tr>
+        <tr><td><b>دمو ← جمع‌بندی</b></td><td>«یک مسیر، سه ترجمه: <span class="en">IP</span> به <span class="en">IP</span>، نام به سرویس، و داده به <span class="en">HTML</span>. اگر فقط یک چیز از این ارائه بماند، همین باشد.»</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>تقسیم کار</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0; color:var(--net)">نفر اول — زیرساخت و شبکه</h4>
+      <p style="font-size:14.3px; margin:0">مقدمه و قاب‌بندی کل ارائه، NAT، Reverse Proxy، Nginx. گام‌های ۱ تا ۳ دمو را <b>روایت</b> می‌کند (دست روی کیبورد نفر دوم است). جمع‌بندی نهایی را هم او می‌گوید تا ارائه با همان صدایی تمام شود که شروع شده.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0; color:var(--render)">نفر دوم — رندرینگ و دمو</h4>
+      <p style="font-size:14.3px; margin:0">SSR، CSR در برابر SSR، جمع‌بندی مقایسه‌ای، و اجرای کامل دمو روی کیبورد. چون نفر دوم روزانه با Next.js و دیتاست‌های بزرگ کار می‌کند، دمو را با داده‌ی واقعی و حجیم ببندد — این چیزی است که ارائه را از «خواندن مستندات» جدا می‌کند.</p>
+    </div>
+  </div>
+  <p class="dim" style="font-size:13.8px; margin-top:12px">تعادل زمانی: در نسخه‌ی ۹۰ دقیقه‌ای نفر اول حدود ۴۵ دقیقه (۴+۱۷+۱۳+۱۱) و نفر دوم حدود ۴۵ دقیقه (۱۳+۹+۱۵+۸) صحبت می‌کند. در دمو هر دو حاضرند: یکی تایپ می‌کند، دیگری توضیح می‌دهد.</p>
+
+  <div class="note warn">
+    <span class="nt">هم‌پوشانی با گروه React — این را جدی بگیرید</span>
+    <p>گروه دیگری پیش از شما React، Hooks، State Management و Redux را ارائه می‌دهد. زاویه‌ی شما <b>یک لایه بالاتر</b> است: <em>«HTML نهایی کجا ساخته می‌شود و چه کسی آن را تحویل می‌دهد.»</em> هر جا در ارائه به مفهومی رسیدید که آن گروه پوشش داده، به‌جای توضیح دادن، به آن <b>ارجاع</b> بدهید: «همان‌طور که گروه قبل توضیح دادند…». این هم امتیاز پیوستگی کلاس را بالا می‌برد و هم وقت شما را آزاد می‌کند.</p>
+    <p style="margin-top:10px"><b>فهرست چیزهایی که فقط در حد یک جمله رد می‌شوید:</b> JSX چیست، <span class="en mono-i">useState</span> و <span class="en mono-i">useEffect</span>، چرخه‌ی حیات کامپوننت، Virtual DOM و الگوریتم diff، مدیریت state سراسری، Redux و React Query، props drilling، و ساختار پوشه‌ی <span class="en mono-i">app/</span> در Next.js. <b>در مقابل، این‌ها مال شماست و باید عمیق گفته شود:</b> اینکه <span class="en mono-i">renderToPipeableStream</span> روی سرور دقیقاً چه چیزی تولید می‌کند، hydration چه هزینه‌ای دارد، چرا صفحه بین FCP و TTI «دیده می‌شود ولی کار نمی‌کند»، و اینکه بار هر استراتژی روی CPU سرور چقدر است.</p>
+  </div>
+</section>
+
+<section id="masir" class="wrap">
+  <div class="sechead"><span class="secnum">۰۲</span><h2>مسیر کامل یک درخواست</h2></div>
+  <p class="secsub">ستون فقرات بصری ارائه. همین نمودار را روی یک اسلاید بیاورید و در طول ارائه <b>شش بار</b> به آن برگردید و هر بار یک ایستگاه را پررنگ کنید. مقادیر نمونه واقعی و سازگارند؛ همین اعداد را در کل ارائه نگه دارید. آدرس <span class="en mono-i">203.0.113.10</span> از بازه‌ی رسمی مستندسازی <span class="en">RFC 5737</span> است و عمداً انتخاب شده.</p>
+
+  <ol class="route">
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۱</div>
+      <div class="stop-body">
+        <h4>مرورگر <span class="who n">نفر اول</span></h4>
+        <p><span class="en mono-i">https://shop.example.com/products</span> تجزیه می‌شود. مرورگر اول فهرست <span class="en">HSTS</span> را نگاه می‌کند (اگر دامنه آنجا باشد، حتی یک درخواست <span class="en">HTTP</span> هم فرستاده نمی‌شود)، بعد کش <span class="en">HTTP</span> خودش را. تازه بعد از این‌ها نوبت شبکه است.</p>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۲</div>
+      <div class="stop-body">
+        <h4>DNS — نام به آدرس</h4>
+        <p><span class="en mono-i">shop.example.com</span> باید به یک <span class="en">IP</span> تبدیل شود. کش سیستم‌عامل، بعد resolver (مثلاً <span class="en mono-i">1.1.1.1</span> یا روتر)، بعد در صورت لزوم زنجیره‌ی root → TLD → authoritative. خروجی: <span class="en mono-i">203.0.113.10</span>.</p>
+        <div class="tuple">
+          <div><span class="tk">پرسش</span><code>shop.example.com  A ?</code></div>
+          <div><span class="tk">پاسخ</span><code class="hl">203.0.113.10  (TTL 300)</code></div>
+        </div>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۳</div>
+      <div class="stop-body">
+        <h4>لپ‌تاپ — ساخت بسته</h4>
+        <p>سیستم‌عامل یک پورت موقت (<span class="en">ephemeral port</span>) از بازه‌ی <span class="en mono-i">32768–60999</span> در لینوکس برمی‌دارد و <span class="en">TCP SYN</span> می‌سازد. آدرس مبدأ، <span class="en">IP</span> خصوصی لپ‌تاپ است — آدرسی که در اینترنت عمومی <b>اصلاً مسیریابی نمی‌شود</b>.</p>
+        <div class="tuple">
+          <div><span class="tk">مبدأ</span><code class="hl">192.168.1.23:51514</code></div>
+          <div><span class="tk">مقصد</span><code>203.0.113.10:443</code></div>
+        </div>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۴</div>
+      <div class="stop-body">
+        <h4>روتر خانگی — NAT / PAT <span class="who n">موضوع ۲۵۱</span></h4>
+        <p>روتر آدرس مبدأ را با <span class="en">IP</span> عمومی خودش عوض می‌کند و <b>پورت مبدأ را هم عوض می‌کند</b> تا بتواند پاسخ‌های چند دستگاه را از هم تشخیص دهد. یک ردیف در جدول ترجمه ساخته می‌شود؛ همین ردیف است که مسیر برگشت را ممکن می‌کند. بدون این ردیف، بسته‌ی برگشتی دور انداخته می‌شود.</p>
+        <div class="tuple">
+          <div><span class="tk">قبل</span><code>192.168.1.23:51514 → 203.0.113.10:443</code></div>
+          <div><span class="tk">بعد</span><code class="hl">85.198.12.77:61001</code> <code>→ 203.0.113.10:443</code></div>
+        </div>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۵</div>
+      <div class="stop-body">
+        <h4>اینترنت — مسیریابی</h4>
+        <p>بسته از ISP و چند <span class="en">AS</span> رد می‌شود. نکته‌ی مهم برای ارائه: در بسیاری از شبکه‌های موبایل و خانگی ایران و جهان، یک لایه‌ی <b>دوم</b> NAT هم در سمت ISP هست (<span class="en">CGNAT</span>، بازه‌ی <span class="en mono-i">100.64.0.0/10</span> از <span class="en">RFC 6598</span>) — یعنی حتی <span class="en">IP</span> عمومی روتر شما هم ممکن است عمومی نباشد.</p>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۶</div>
+      <div class="stop-body">
+        <h4>ورود به دیتاسنتر — اینجا اپلیکیشن نیست</h4>
+        <p>بسته به <span class="en mono-i">203.0.113.10:443</span> می‌رسد. پشت این آدرس <b>نه Node است نه Next.js</b>، بلکه Nginx نشسته. این نکته را صریح بگویید؛ اکثر دانشجوها فکر می‌کنند درخواست مستقیم به اپ می‌رسد.</p>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۷</div>
+      <div class="stop-body">
+        <h4>Nginx — خاتمه‌ی TLS <span class="who n">موضوع ۲۱۴ و ۲۱۳</span></h4>
+        <p>دست‌دادن <span class="en">TLS</span> انجام می‌شود. قبل از رمزنگاری، کلاینت در افزونه‌ی <span class="en">SNI</span> نام دامنه را <b>به‌صورت متن ساده</b> می‌فرستد — و دقیقاً به همین دلیل است که یک <span class="en">IP</span> می‌تواند صدها دامنه با گواهی‌های متفاوت سرویس بدهد. از اینجا به بعد، ترافیک داخل سرور دیگر رمز نیست.</p>
+        <div class="tuple">
+          <div><span class="tk">SNI</span><code class="hl">shop.example.com</code></div>
+          <div><span class="tk">انتخاب</span><code>server{} → location /products</code></div>
+        </div>
+      </div>
+    </li>
+    <li class="stop" data-side="net">
+      <div class="stop-mark">۸</div>
+      <div class="stop-body">
+        <h4>Nginx ← اپ — ترجمه‌ی لایه‌ی اپلیکیشن</h4>
+        <p>Nginx یک اتصال <b>کاملاً جدید</b> به اپ باز می‌کند؛ این اتصال ربطی به اتصال کلاینت ندارد. آدرس مبدأِ این اتصال، خودِ سرور است — پس اپ دیگر <span class="en">IP</span> کاربر را نمی‌بیند، مگر آنکه Nginx آن را در هدر بگذارد. این دقیقاً قرینه‌ی ایستگاه ۴ است.</p>
+        <div class="tuple">
+          <div><span class="tk">بیرونی</span><code>85.198.12.77:61001 → 203.0.113.10:443 (TLS)</code></div>
+          <div><span class="tk">داخلی</span><code class="hl">127.0.0.1:44182 → 127.0.0.1:3000 (plain HTTP)</code></div>
+          <div><span class="tk">هدر</span><code>X-Forwarded-For: 85.198.12.77</code></div>
+        </div>
+      </div>
+    </li>
+    <li class="stop" data-side="render">
+      <div class="stop-mark">۹</div>
+      <div class="stop-body">
+        <h4>سرور Next.js — تولید HTML <span class="who r">موضوع ۷۱</span></h4>
+        <p>مسیریابی، واکشی داده، و سپس اجرای درخت کامپوننت روی سرور. خروجی یک رشته‌ی <span class="en">HTML</span> است که به‌صورت <span class="en">stream</span> بیرون می‌آید، به‌علاوه‌ی داده‌ای که کلاینت برای hydration لازم دارد. این گران‌ترین ایستگاه از نظر <span class="en">CPU</span> است.</p>
+      </div>
+    </li>
+    <li class="stop" data-side="back">
+      <div class="stop-mark">۱۰</div>
+      <div class="stop-body">
+        <h4>برگشت از Nginx</h4>
+        <p>Nginx پاسخ را می‌گیرد، در صورت تنظیم <span class="en">gzip/brotli</span> فشرده می‌کند، هدرهای امنیتی و کش را اضافه می‌کند، و از همان اتصال <span class="en">TLS</span> که هنوز باز است می‌فرستد. اگر کش فعال باشد، ممکن است این پاسخ ذخیره شود و درخواست بعدی اصلاً به ایستگاه ۹ نرسد.</p>
+      </div>
+    </li>
+    <li class="stop" data-side="back">
+      <div class="stop-mark">۱۱</div>
+      <div class="stop-body">
+        <h4>روتر خانگی — ترجمه‌ی معکوس</h4>
+        <p>بسته با مقصد <span class="en mono-i">85.198.12.77:61001</span> می‌رسد. روتر در جدولش دنبال این پورت می‌گردد، ردیف ایستگاه ۴ را پیدا می‌کند، و مقصد را به <span class="en mono-i">192.168.1.23:51514</span> بازنویسی می‌کند. <b>اگر بسته‌ای بیاید که ردیفی برایش نباشد، دور انداخته می‌شود</b> — و همین یک جمله توضیح می‌دهد چرا سرور خانگی از بیرون در دسترس نیست.</p>
+        <div class="tuple">
+          <div><span class="tk">ورودی</span><code>203.0.113.10:443 → 85.198.12.77:61001</code></div>
+          <div><span class="tk">خروجی</span><code>203.0.113.10:443 → </code><code class="hl">192.168.1.23:51514</code></div>
+        </div>
+      </div>
+    </li>
+    <li class="stop" data-side="render">
+      <div class="stop-mark">۱۲</div>
+      <div class="stop-body">
+        <h4>مرورگر — پارس، رنگ، hydration <span class="who r">موضوع ۷۲</span></h4>
+        <p>بایت‌ها به توکن، توکن به <span class="en">DOM</span>، <span class="en">CSS</span> به <span class="en">CSSOM</span>، سپس layout و paint. اولین پیکسل معنادار همین‌جاست (<span class="en">FCP</span>). ولی صفحه هنوز «مرده» است: باید بسته‌ی جاوااسکریپت دانلود و اجرا شود و React درخت را دوباره طی کند تا شنونده‌های رویداد بنشینند. فاصله‌ی این دو لحظه همان چیزی است که کاربر به‌صورت «کلیک می‌کنم اتفاقی نمی‌افتد» تجربه می‌کند.</p>
+      </div>
+    </li>
+  </ol>
+
+  <div class="note render">
+    <span class="nt">نکته‌ی اجرایی</span>
+    <p>این نمودار را طوری بسازید که یک نسخه‌ی <b>ساده‌شده‌ی چهار ایستگاهی</b> هم داشته باشد (مرورگر ← NAT ← Nginx ← اپ) برای اسلاید مقدمه، و نسخه‌ی کامل بالا برای اسلاید مرجع. در هر بخش، همان اسلاید کامل را با یک ایستگاهِ پررنگ‌شده دوباره نشان دهید. تکرارِ عمدیِ یک تصویر، بهترین ابزار برای ایجاد حس پیوستگی است.</p>
+  </div>
+</section>
+<section id="naghshe" class="wrap">
+  <div class="sechead"><span class="secnum">۰۳</span><h2>نقشه‌ی محتوایی</h2></div>
+  <p class="secsub">هر بند با دو نشان آمده: <b>عمق</b> (چقدر باز شود) و <b>زمان</b> (چند دقیقه). زمان‌ها برای جلسه‌ی ۹۰ دقیقه‌ای‌اند؛ جدول نسخه‌ی ۶۰ دقیقه‌ای در بخش ۶ است. بخش‌ها تاشو هستند — روی عنوان کلیک کنید.</p>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; font-size:12px">
+    <span class="b b-line">یک جمله</span><span class="dim" style="font-size:12.5px">رد می‌شویم</span>
+    <span class="b b-slide" style="margin-inline-start:10px">یک اسلاید</span><span class="dim" style="font-size:12.5px">یک ایده، یک تصویر</span>
+    <span class="b b-block" style="margin-inline-start:10px">یک بخش</span><span class="dim" style="font-size:12.5px">چند اسلاید، عمق واقعی</span>
+    <span class="b b-skip" style="margin-inline-start:10px">فقط اشاره</span><span class="dim" style="font-size:12.5px">هم‌پوشانی با گروه React</span>
+  </div>
+
+  <details class="topic" open>
+    <summary><span class="tag n">نفر اول</span>۰ · مقدمه و قاب‌بندی <span class="b b-min" style="margin-inline-start:auto">۴ دقیقه</span></summary>
+    <div class="topic-in">
+      <div class="point">
+        <div><p class="pt">پرسش آغازین</p><p class="pd">«وقتی Enter را می‌زنید تا وقتی صفحه بیاید، چند برنامه‌ی مختلف به بسته‌ی شما دست می‌زنند؟» جواب را نگویید؛ بگذارید در طول ارائه شمرده شود. در جمع‌بندی برگردید و بشمارید.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">نمودار مسیر، نسخه‌ی ساده</p><p class="pd">چهار ایستگاه: مرورگر، NAT، Reverse Proxy، سرور رندر. بگویید این نقشه‌ی راه ارائه است و در هر بخش به آن برمی‌گردید.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">اعلام ستون فکری</p><p class="pd">«دو تا از این ایستگاه‌ها یک کار می‌کنند در دو لایه.» این جمله باید در دقیقه‌ی سوم گفته شود، نه در جمع‌بندی.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">ارجاع به گروه React</p><p class="pd">«گروه قبل درباره‌ی React و state صحبت کردند؛ ما یک لایه بالاتریم: آن HTML که React تولید می‌کند، کجا تولید می‌شود.»</p></div>
+        <div class="badges"><span class="b b-line">یک جمله</span><span class="b b-min">۰٫۵</span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic">
+    <summary><span class="tag n">نفر اول</span>۱ · NAT — موضوع ۲۵۱ <span class="b b-min" style="margin-inline-start:auto">۱۷ دقیقه</span></summary>
+    <div class="topic-in">
+      <div class="point">
+        <div><p class="pt">آدرس خصوصی در برابر عمومی — RFC 1918</p><p class="pd">سه بازه را با تعداد دقیق آدرس‌ها نشان دهید: <span class="en mono-i">10.0.0.0/8</span> با ۱۶٬۷۷۷٬۲۱۶ آدرس، <span class="en mono-i">172.16.0.0/12</span> با ۱٬۰۴۸٬۵۷۶ و <span class="en mono-i">192.168.0.0/16</span> با ۶۵٬۵۳۶. نکته‌ی کلیدی: این آدرس‌ها نامعتبر نیستند، فقط <b>در اینترنت عمومی مسیریابی نمی‌شوند</b> — هر روتر ستون فقرات اینترنت آن‌ها را دور می‌اندازد. دو بازه‌ی دیگر را هم کنارش بگذارید: <span class="en mono-i">100.64.0.0/10</span> برای CGNAT (RFC 6598) و <span class="en mono-i">169.254.0.0/16</span> برای link-local (RFC 3927).</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۲</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">چرا NAT به وجود آمد — بحران IPv4</p><p class="pd">فضای آدرس IPv4 برابر <span class="en">2<sup>32</sup></span> یعنی ۴٬۲۹۴٬۹۶۷٬۲۹۶ آدرس است که پس از کسر بازه‌های رزروشده حدود ۳٫۷ میلیارد آدرس قابل تخصیص می‌ماند — کمتر از نصف جمعیت امروز زمین. تاریخ‌های واقعی را بیاورید: مخزن مرکزی <span class="en">IANA</span> در ۳ فوریه ۲۰۱۱ تمام شد، <span class="en">APNIC</span> در آوریل ۲۰۱۱، <span class="en">RIPE NCC</span> در سپتامبر ۲۰۱۲ وارد سیاست «آخرین /8» شد و در ۲۵ نوامبر ۲۰۱۹ کاملاً تمام کرد، <span class="en">ARIN</span> در ۲۴ سپتامبر ۲۰۱۵. NAT در ابتدا (RFC 1631، سال ۱۹۹۴) به‌عنوان یک <b>راه‌حل موقت</b> تا آمدن IPv6 معرفی شد؛ سی سال بعد هنوز همه‌جا هست.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۲</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">سه نوع NAT: Static، Dynamic، PAT</p><p class="pd"><b>Static NAT:</b> نگاشت یک‌به‌یک ثابت؛ یک IP خصوصی همیشه به یک IP عمومی مشخص. برای سروری که باید از بیرون در دسترس باشد. <b>Dynamic NAT:</b> یک استخر از IPهای عمومی؛ هر دستگاه موقتاً یکی می‌گیرد — اگر استخر تمام شود، اتصال بعدی رد می‌شود. <b>PAT / NAPT (یا NAT Overload):</b> چند به یک، با استفاده از فیلد پورت برای تفکیک. این همان چیزی است که در روتر خانگی شماست و عملاً وقتی امروز کسی می‌گوید «NAT»، منظورش این است. اصطلاح‌شناسی رسمی در RFC 2663 و رفتار در RFC 3022 تعریف شده.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">جدول ترجمه — قلب ماجرا</p><p class="pd">این مهم‌ترین اسلاید بخش NAT است. جدول را روی صفحه بیاورید و <b>خط به خط</b> بخوانید. تأکید کنید که کلید جستجو یک عدد نیست، یک <span class="en">5-tuple</span> است: پروتکل، IP مبدأ، پورت مبدأ، IP مقصد، پورت مقصد. ردیف سوم را حتماً توضیح دهید: همان لپ‌تاپ، ولی چون مقصد فرق دارد، ردیف جداگانه‌ای دارد.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>پروتکل</th><th>Inside Local<br><span class="dim" style="font-weight:400">مبدأ واقعی</span></th><th>Inside Global<br><span class="dim" style="font-weight:400">مبدأ ترجمه‌شده</span></th><th>Outside<br><span class="dim" style="font-weight:400">مقصد</span></th><th>وضعیت</th><th class="num">بی‌کاری</th></tr></thead>
+          <tbody>
+            <tr><td>TCP</td><td><code>192.168.1.23:51514</code></td><td><code>85.198.12.77:61001</code></td><td><code>203.0.113.10:443</code></td><td>ESTABLISHED</td><td class="num">12s</td></tr>
+            <tr><td>TCP</td><td><code>192.168.1.41:49003</code></td><td><code>85.198.12.77:61002</code></td><td><code>142.250.185.78:443</code></td><td>ESTABLISHED</td><td class="num">3s</td></tr>
+            <tr><td>TCP</td><td><code>192.168.1.23:51520</code></td><td><code>85.198.12.77:61003</code></td><td><code>151.101.1.69:443</code></td><td>TIME_WAIT</td><td class="num">41s</td></tr>
+            <tr><td>UDP</td><td><code>192.168.1.23:5353</code></td><td><code>85.198.12.77:61004</code></td><td><code>1.1.1.1:53</code></td><td>—</td><td class="num">28s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dim" style="font-size:13.5px; margin-top:-4px">اعدادی که ارزش گفتن دارند: فیلد پورت ۱۶ بیتی است، پس نظریاً تا ۶۵٬۵۳۵ نگاشت هم‌زمان روی هر IP عمومی ممکن است؛ ولی چون کلید شامل مقصد هم هست، در عمل بیشتر می‌شود. در لینوکس این جدول همان <span class="en mono-i">nf_conntrack</span> است؛ مهلت پیش‌فرض یک اتصال TCP برقرار ۴۳۲۰۰۰ ثانیه (۵ روز) و یک جریان UDP فقط ۳۰ ثانیه است. همین ۳۰ ثانیه دلیل وجود <span class="en">keep-alive</span> در اپ‌های موبایل است.</p>
+
+      <div class="point">
+        <div><p class="pt">چرا سرور خانگی از بیرون در دسترس نیست</p><p class="pd">نتیجه‌ی مستقیم جدول: ردیف‌ها فقط با ترافیک <b>خروجی</b> ساخته می‌شوند. وقتی بسته‌ای از بیرون بیاید که ردیفی برایش نیست، روتر نمی‌داند آن را به کدام دستگاه داخلی بدهد و دورش می‌اندازد. تأکید کنید این <b>یک تصمیم امنیتی نیست، یک ناتوانی است</b> — ولی عوارض جانبی‌اش شبیه فایروال است. این همان دمو گام ۲ است.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">Port forwarding و راه‌های دور زدن NAT</p><p class="pd">Port forwarding یعنی دستی یک ردیف ثابت و همیشگی در جدول بنویسیم: «هر چه به <span class="en mono-i">85.198.12.77:8080</span> آمد، بفرست به <span class="en mono-i">192.168.1.23:3000</span>». سه راه دیگر را هم نام ببرید: <b>UPnP / NAT-PMP / PCP</b> (RFC 6887) که به اپ اجازه می‌دهد خودش ردیف بسازد، <b>hole punching با STUN</b> (RFC 8489) که پایه‌ی WebRTC است، و <b>تونل معکوس</b> که چون اتصال از داخل شروع می‌شود اصلاً نیازی به تنظیم روتر ندارد — و دقیقاً به همین دلیل است که ابزارهایی مثل ngrok و Cloudflare Tunnel کار می‌کنند. زیر CGNAT، port forwarding اصلاً ممکن نیست.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">هزینه‌ی NAT — شکستن اصل انتها به انتها</p><p class="pd">NAT فرض بنیادین اینترنت را می‌شکند: اینکه هر گره آدرس یکتا و پایدار دارد. عوارضش: پروتکل‌هایی که آدرس را <b>داخل payload</b> می‌گذارند (FTP فعال، SIP) بدون <span class="en">ALG</span> خراب می‌شوند؛ ارتباط همتا‌به‌همتا سخت می‌شود؛ روتر مجبور است حالت نگه دارد و حالت یعنی نقطه‌ی شکست؛ و ردیابی یک کاربر خاص پشت CGNAT تقریباً ناممکن است. RFC 4787 رفتارهای لازم NAT برای UDP را استاندارد کرده چون پیاده‌سازی‌ها با هم فرق داشتند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">IPv6 چه چیزی را عوض می‌کند</p><p class="pd">۱۲۸ بیت یعنی فضای آدرس به‌قدری بزرگ است که NAT برای صرفه‌جویی معنا ندارد. ولی بگویید که نقش <b>پنهان‌سازی و فیلتر ورودی</b> با فایروال حفظ می‌شود (stateful firewall، نه NAT).</p></div>
+        <div class="badges"><span class="b b-line">یک جمله</span><span class="b b-min">۰٫۵</span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic">
+    <summary><span class="tag n">نفر اول</span>۲ · Reverse Proxy — موضوع ۲۱۴ <span class="b b-min" style="margin-inline-start:auto">۱۳ دقیقه</span></summary>
+    <div class="topic-in">
+      <div class="point">
+        <div><p class="pt">Forward در برابر Reverse — تفاوت در «برای چه کسی»</p><p class="pd">هر دو واسطه‌اند؛ تفاوت در این است که واسطه را چه کسی می‌گذارد و به نفع چه کسی. جدول زیر را روی اسلاید بیاورید. جمله‌ی کلیدی: <b>«Forward proxy هویت کلاینت را پنهان می‌کند، Reverse proxy هویت سرور را.»</b></p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۲</span></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th style="width:26%">معیار</th><th>Forward Proxy</th><th>Reverse Proxy</th></tr></thead>
+          <tbody>
+            <tr><td>چه کسی تنظیمش می‌کند</td><td>کاربر یا مدیر شبکه‌ی کلاینت</td><td>صاحب سرویس</td></tr>
+            <tr><td>در کدام سمت است</td><td>نزدیک کلاینت</td><td>نزدیک سرور</td></tr>
+            <tr><td>چه کسی از وجودش خبر دارد</td><td>کلاینت می‌داند، سرور نمی‌داند</td><td>سرور می‌داند، کلاینت نمی‌داند</td></tr>
+            <tr><td>چه چیزی را پنهان می‌کند</td><td>هویت و مکان کلاینت</td><td>تعداد، آدرس و فناوری سرورها</td></tr>
+            <tr><td>کاربرد معمول</td><td>فیلترینگ سازمانی، کش خروجی، عبور از محدودیت</td><td>TLS، مسیریابی، کش، توزیع بار، محدودسازی نرخ</td></tr>
+            <tr><td>نمونه</td><td>Squid در حالت forward، proxy مرورگر</td><td>Nginx، HAProxy، Envoy، Cloudflare</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="point">
+        <div><p class="pt">خاتمه دادن به TLS و نقش SNI</p><p class="pd">مهم‌ترین دلیل وجود reverse proxy در عمل. دست‌دادن TLS گران است و نباید در هر اپ تکرار شود؛ یک‌جا انجامش بدهید و کلید خصوصی فقط یک‌جا بماند. <span class="en">SNI</span> (افزونه‌ی TLS، RFC 6066) نام دامنه را <b>قبل از</b> برقراری رمزنگاری و به‌صورت متن ساده می‌فرستد — بدون آن، یک IP نمی‌توانست بفهمد کدام گواهی را ارائه دهد. سه حالت را نام ببرید: <b>termination</b> (رمزگشایی و ارسال ساده به بک‌اند)، <b>passthrough</b> (عبور بدون باز کردن، پروکسی فقط L4)، و <b>bridging / re-encryption</b> (باز کردن و رمزگذاری دوباره).</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">مسیریابی بر اساس نام میزبان و مسیر</p><p class="pd">اینجا قرینگی با NAT را صریح بگویید: NAT بر اساس <span class="en mono-i">IP:port</span> تصمیم می‌گیرد، reverse proxy بر اساس <span class="en mono-i">Host</span> و <span class="en mono-i">path</span>. مثال ملموس: سه سرویس مختلف روی یک ماشین و یک IP — <span class="en mono-i">shop.example.com</span> به پورت 3000، <span class="en mono-i">api.example.com</span> به پورت 8000، و <span class="en mono-i">example.com/blog</span> به یک پوشه‌ی فایل ایستا. برای کلاینت هر سه یک سرورند.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">کش</p><p class="pd">قواعدش در RFC 9111 است. کلید کش معمولاً ترکیب روش، میزبان و URI است و هدر <span class="en mono-i">Vary</span> آن را گسترش می‌دهد. برای SSR نکته‌ی طلایی را بگویید: <b>microcaching</b> — کش کردن صفحه‌ی داینامیک فقط برای ۱ ثانیه. اگر صفحه‌ای ۱۰۰۰ بار در ثانیه درخواست شود، بار روی Node از ۱۰۰۰ به ۱ می‌رسد و کاربر هیچ‌وقت داده‌ی بیش از یک ثانیه کهنه نمی‌بیند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">فشرده‌سازی</p><p class="pd">gzip و brotli. یک عدد واقعی بیاورید: یک صفحه‌ی HTML معمولی با نسبت حدود ۴ تا ۷ برابر کوچک می‌شود. چرا در پروکسی و نه در اپ: تا هر سرویس پشت آن مجبور نباشد خودش انجامش دهد و بتوان یک‌جا تنظیمش کرد. دو هشدار: تصویر و ویدیو را دوباره فشرده نکنید (فقط CPU می‌سوزد)، و فشرده‌سازی روی پاسخ‌های حاوی داده‌ی محرمانه در کنار ورودی کاربر مستعد حمله‌ی BREACH است.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">پنهان کردن توپولوژی داخلی</p><p class="pd">اپ روی <span class="en mono-i">127.0.0.1:3000</span> گوش می‌دهد؛ یعنی حتی از ماشین‌های دیگر همان شبکه هم قابل اتصال نیست، چه برسد به اینترنت. کاربر نمی‌داند چند سرور پشت پروکسی است، با چه زبانی نوشته شده و روی چه پورتی است. <span class="en mono-i">server_tokens off;</span> حتی نسخه‌ی Nginx را هم از هدر پاسخ حذف می‌کند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">محدودسازی نرخ</p><p class="pd">الگوریتم <span class="en">leaky bucket</span>. مفهوم <span class="en mono-i">burst</span> را توضیح دهید: <span class="en mono-i">rate=10r/s burst=20</span> یعنی نرخ پایدار ۱۰ درخواست در ثانیه ولی تا ۲۰ درخواست اضافه در صف می‌ماند. بدون <span class="en mono-i">nodelay</span> صف کند سرویس می‌شود، با آن بلافاصله. این در پروکسی انجام می‌شود چون اگر در اپ انجام شود، اپ باید درخواست بد را <b>بپذیرد</b> تا ردش کند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">نسبتش با Load Balancing</p><p class="pd">این پرسش حتماً پرسیده می‌شود، پس پیش‌دستی کنید. <b>Reverse proxy یک نقش است؛ توزیع بار یکی از کارهایی است که آن نقش می‌تواند انجام دهد.</b> هر توزیع‌کننده‌ی بار در لایه‌ی ۷ ذاتاً یک reverse proxy است، ولی هر reverse proxy توزیع‌کننده‌ی بار نیست — اگر فقط یک سرور پشتش باشد، هیچ باری توزیع نمی‌شود. توزیع بار در لایه‌ی ۴ (مثل <span class="en">LVS</span>) اصلاً پروکسی HTTP نیست و محتوای درخواست را نمی‌بیند. راهبردها را نام ببرید: <span class="en mono-i">round-robin</span> (پیش‌فرض)، <span class="en mono-i">least_conn</span>، <span class="en mono-i">ip_hash</span> برای چسبندگی نشست.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+    </div>
+  </details>
+  <details class="topic">
+    <summary><span class="tag n">نفر اول</span>۳ · Nginx — موضوع ۲۱۳ <span class="b b-min" style="margin-inline-start:auto">۱۱ دقیقه</span></summary>
+    <div class="topic-in">
+      <div class="point">
+        <div><p class="pt">مسئله‌ی C10K و مدل رویدادمحور</p><p class="pd">بهترین راه توضیح، مقایسه‌ی دو مدل است. <b>مدل یک نخ به ازای هر اتصال</b> (Apache در حالت prefork/worker): هر اتصال یک فرایند یا نخ می‌گیرد با پشته‌ی اختصاصی؛ ۱۰٬۰۰۰ اتصال یعنی ۱۰٬۰۰۰ نخ، صدها مگابایت حافظه، و مهم‌تر از آن هزینه‌ی سنگین <span class="en">context switch</span> در زمان‌بند سیستم‌عامل. بدتر: اگر نخ روی I/O بلوکه شود، آن حافظه بی‌کار می‌ماند. <b>مدل رویدادمحور</b> (Nginx، ۲۰۰۴): تعداد کمی worker، هرکدام <b>تک‌نخی</b>، هرکدام یک حلقه‌ی رویداد که با <span class="en mono-i">epoll</span> در لینوکس (یا <span class="en mono-i">kqueue</span> در BSD) از هسته می‌پرسد «کدام سوکت‌ها آماده‌اند؟» و فقط همان‌ها را سرویس می‌دهد. یک worker می‌تواند ده‌ها هزار اتصال را نگه دارد چون اتصالِ بی‌کار فقط یک ساختمان‌داده‌ی کوچک است، نه یک نخ. عدد مرجع از مستندات Nginx: حدود ۲٫۵ مگابایت حافظه به ازای هر ۱۰٬۰۰۰ اتصال <span class="en">keep-alive</span> بی‌کار.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">مدل فرایند master و worker</p><p class="pd">فرایند master با دسترسی root بالا می‌آید، پورت‌های ۸۰ و ۴۴۳ را می‌گیرد و فایل‌های پیکربندی و گواهی را می‌خواند؛ بعد workerها را می‌سازد و آن‌ها امتیاز خود را به کاربر کم‌دسترس (<span class="en mono-i">www-data</span>) کاهش می‌دهند. نتیجه: <span class="en mono-i">nginx -s reload</span> بدون قطع هیچ اتصالی کار می‌کند — master پیکربندی جدید را می‌خواند، workerهای جدید می‌سازد و به قبلی‌ها می‌گوید اتصال‌های فعلی را تمام کنند و بمیرند. این را در دمو نشان دهید.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">ساختار فایل پیکربندی</p><p class="pd">سلسله‌مراتب زمینه‌ها: زمینه‌ی اصلی ← <span class="en mono-i">events</span> ← <span class="en mono-i">http</span> ← <span class="en mono-i">server</span> ← <span class="en mono-i">location</span>، به‌علاوه‌ی <span class="en mono-i">stream</span> برای پروکسی لایه‌ی ۴ (مثلاً پروکسی کردن یک اتصال Postgres). قاعده‌ی وراثت را بگویید: دستورها از بالا به پایین ارث می‌رسند و در سطح پایین‌تر قابل بازنویسی‌اند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+
+      <span class="filename">/etc/nginx/nginx.conf — زمینه‌ی اصلی</span>
+<pre><u># هر worker یک هسته‌ی CPU</u>
+user              www-data;
+worker_processes  auto;
+error_log         /var/log/nginx/error.log warn;
+
+<b>events</b> {
+    worker_connections  4096;   <u># سقف اتصال هم‌زمان هر worker</u>
+    use                 epoll;  <u># kqueue در BSD و macOS</u>
+    multi_accept        on;
+}
+
+<b>http</b> {
+    include           /etc/nginx/mime.types;
+    sendfile          on;      <u># کپی فایل در فضای هسته، بدون عبور از user space</u>
+    tcp_nopush        on;
+    keepalive_timeout 65;
+    server_tokens     off;     <u># نسخه‌ی nginx را از هدر پاسخ حذف کن</u>
+
+    gzip            on;
+    gzip_comp_level 5;
+    gzip_min_length 256;
+    gzip_vary       on;
+    gzip_types      text/css application/json application/javascript
+                    image/svg+xml text/xml;
+
+    <u># برای WebSocket و HMR لازم است</u>
+    <b>map</b> $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
+
+    limit_req_zone   $binary_remote_addr zone=perip:10m rate=10r/s;
+    proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=app:20m
+                     max_size=1g inactive=10m use_temp_path=off;
+
+    <b>upstream</b> nextjs {
+        server    127.0.0.1:3000;
+        keepalive 32;          <u># اتصال‌ها به اپ را بازیافت کن</u>
+    }
+
+    include /etc/nginx/conf.d/*.conf;
+}</pre>
+
+      <div class="point">
+        <div><p class="pt">بلوک server و ترتیب انتخاب</p><p class="pd">Nginx برای هر درخواست اول بر اساس <span class="en mono-i">listen</span> و سپس هدر <span class="en mono-i">Host</span> یک بلوک <span class="en mono-i">server</span> انتخاب می‌کند. ترتیب دقیق تطبیق <span class="en mono-i">server_name</span>: نام دقیق ← جایگزین در ابتدا (<span class="en mono-i">*.example.com</span>) ← جایگزین در انتها (<span class="en mono-i">www.example.*</span>) ← عبارت منظم به ترتیب نوشته‌شدن ← و در نهایت <span class="en mono-i">default_server</span>. این یک پرسش کلاسیک امتحانی است.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">بلوک location و ترتیب تطبیق — پیچیده‌ترین قاعده‌ی Nginx</p><p class="pd">برخلاف انتظار، ترتیب نوشتن تعیین‌کننده نیست. ترتیب واقعی: <b>۱)</b> <span class="en mono-i">= /path</span> تطبیق دقیق، اگر بخورد همان‌جا تمام؛ <b>۲)</b> طولانی‌ترین پیشوند تطبیق‌یافته ذخیره می‌شود؛ <b>۳)</b> اگر آن پیشوند با <span class="en mono-i">^~</span> نشانه‌گذاری شده باشد، عبارات منظم اصلاً بررسی نمی‌شوند؛ <b>۴)</b> وگرنه عبارات منظم (<span class="en mono-i">~</span> حساس به حروف، <span class="en mono-i">~*</span> بی‌تفاوت) <b>به ترتیب نوشتن</b> بررسی می‌شوند و اولین تطبیق برنده است؛ <b>۵)</b> اگر هیچ عبارت منظمی نخورد، همان پیشوند مرحله‌ی ۲ استفاده می‌شود.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+
+      <span class="filename">/etc/nginx/conf.d/shop.conf — بلوک‌های server</span>
+<pre><u># ۱) هر چیزی که با HTTP ساده آمد، به HTTPS بفرست</u>
+<b>server</b> {
+    listen      80;
+    listen      [::]:80;
+    server_name shop.example.com;
+    return 301  https://$host$request_uri;
+}
+
+<u># ۲) سرور اصلی</u>
+<b>server</b> {
+    listen      443 ssl;
+    listen      [::]:443 ssl;
+    http2       on;            <u># از nginx 1.25.1 جایگزین listen ... http2</u>
+    server_name shop.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/shop.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/shop.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+
+    <u># الف) فایل ایستا مستقیم از دیسک — هرگز به Node نمی‌رسد</u>
+    <b>location</b> /_next/static/ {
+        alias      /var/www/shop/.next/static/;
+        expires    1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    <b>location</b> = /favicon.ico { access_log off; log_not_found off; }
+
+    <u># ب) بقیه‌ی همه‌چیز → سرور Next.js</u>
+    <b>location</b> / {
+        limit_req zone=perip burst=20 nodelay;
+
+        <b>proxy_pass</b>         http://nextjs;   <u># بدون / انتهایی: مسیر دست‌نخورده می‌رود</u>
+        proxy_http_version 1.1;
+
+        <u># بدون این چهار خط، اپ فکر می‌کند همه‌ی کاربران 127.0.0.1 هستند</u>
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        <u># عبور WebSocket</u>
+        proxy_set_header Upgrade    $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+
+        proxy_read_timeout 60s;
+        proxy_buffering    on;    <u># کلاینت کند، اپ را معطل نکند</u>
+    }
+}</pre>
+
+      <div class="point">
+        <div><p class="pt">دام <span class="en mono-i">proxy_pass</span> — اسلش انتهایی</p><p class="pd">این را حتماً بگویید؛ رایج‌ترین اشتباه پیکربندی است. با <span class="en mono-i">location /app/ { proxy_pass http://backend; }</span> درخواست <span class="en mono-i">/app/x</span> به‌صورت <span class="en mono-i">/app/x</span> به بک‌اند می‌رود. با <span class="en mono-i">proxy_pass http://backend/;</span> (اسلش انتهایی) همان درخواست به‌صورت <span class="en mono-i">/x</span> می‌رود، چون پیشوند <span class="en mono-i">location</span> حذف و با رشته‌ی بعد از میزبان جایگزین می‌شود. یک کاراکتر، دو رفتار کاملاً متفاوت.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">سرو کردن فایل ایستا — <span class="en mono-i">root</span> در برابر <span class="en mono-i">alias</span></p><p class="pd"><span class="en mono-i">root /var/www;</span> یعنی مسیر درخواست به انتهای آن <b>چسبانده</b> می‌شود (<span class="en mono-i">/img/a.png</span> ← <span class="en mono-i">/var/www/img/a.png</span>). <span class="en mono-i">alias</span> یعنی پیشوند <span class="en mono-i">location</span> <b>جایگزین</b> می‌شود. <span class="en mono-i">try_files $uri $uri/ /index.html;</span> را هم نشان دهید — همان چیزی است که مسیریابی سمت کلاینت در یک SPA بدون آن کار نمی‌کند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">هدرهای X-Forwarded و مسئله‌ی اعتماد</p><p class="pd">وقتی Nginx یک اتصال تازه به اپ باز می‌کند، اپ فقط <span class="en mono-i">127.0.0.1</span> را می‌بیند. راه‌حل، انتقال اطلاعات اصلی در هدر است: <span class="en mono-i">X-Forwarded-For</span> (زنجیره‌ی IPها، با کاما جدا؛ <span class="en mono-i">$proxy_add_x_forwarded_for</span> مقدار قبلی را نگه می‌دارد و IP جدید را اضافه می‌کند)، <span class="en mono-i">X-Real-IP</span>، <span class="en mono-i">X-Forwarded-Proto</span> (بدون آن، اپ فکر می‌کند کاربر روی HTTP است و ممکن است حلقه‌ی ریدایرکت بسازد) و <span class="en mono-i">X-Forwarded-Host</span>. <b>هشدار امنیتی که باید گفته شود:</b> این هدرها را کلاینت هم می‌تواند جعل کند؛ فقط وقتی قابل اعتمادند که پروکسی مقدار ورودی را بازنویسی کند یا با ماژول <span class="en mono-i">real_ip</span> و <span class="en mono-i">set_real_ip_from</span> فهرست پروکسی‌های مورد اعتماد تعریف شده باشد. این هدرها هیچ‌وقت استاندارد رسمی نشدند؛ استاندارد بعدی <span class="en mono-i">Forwarded</span> در RFC 7239 است که کمتر استفاده می‌شود.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">آنچه فقط نام می‌برید</p><p class="pd">ماژول‌های دیگر (<span class="en mono-i">stream</span>، <span class="en mono-i">mail</span>، njs)، NGINX Plus تجاری، و مقایسه‌ی سطربه‌سطر با Apache و Caddy و HAProxy. جای این‌ها در ارائه نیست مگر استاد بپرسد.</p></div>
+        <div class="badges"><span class="b b-line">یک جمله</span><span class="b b-min">۰٫۵</span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic">
+    <summary><span class="tag r">نفر دوم</span>۴ · Server-Side Rendering — موضوع ۷۱ <span class="b b-min" style="margin-inline-start:auto">۱۳ دقیقه</span></summary>
+    <div class="topic-in">
+      <div class="point">
+        <div><p class="pt">HTML چیست و مرورگر با آن چه می‌کند</p><p class="pd">پیش از حرف زدن درباره‌ی رندر، خط لوله را نشان دهید: بایت ← کاراکتر (بر اساس encoding) ← توکن ← گره ← <b>DOM</b>؛ به‌موازاتش CSS به <b>CSSOM</b>؛ ترکیب این دو می‌شود درخت رندر؛ بعد <b>layout</b> (هندسه‌ی هر جعبه) و <b>paint</b> و <b>composite</b>. دو نکته‌ی عملی: یک <span class="en mono-i">&lt;script&gt;</span> بدون <span class="en mono-i">defer</span> یا <span class="en mono-i">async</span> پارس HTML را <b>متوقف</b> می‌کند؛ و CSS رندر را بلوکه می‌کند چون بدون CSSOM نمی‌شود چیزی را درست رنگ کرد. <b>مهم‌ترین جمله‌ی این بند:</b> مرورگر می‌تواند HTML را به‌صورت جریانی و ناقص پارس و رنگ کند — لازم نیست کل سند برسد.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">CSR چگونه کار می‌کند و مسئله‌ی صفحه‌ی خالی</p><p class="pd">سرور یک HTML تقریباً خالی می‌فرستد: یک <span class="en mono-i">&lt;div id="root"&gt;&lt;/div&gt;</span> و یک <span class="en mono-i">&lt;script src="bundle.js"&gt;</span>. زنجیره‌ی وقایع: TTFB خوب (چند کیلوبایت) ← <b>صفحه‌ی سفید</b> ← دانلود bundle ← پارس و اجرای جاوااسکریپت ← تازه حالا درخواست داده ← رسیدن داده ← رندر. این یک <b>آبشار متوالی</b> است: هیچ‌کدام از این مرحله‌ها نمی‌تواند زودتر از قبلی شروع شود. روی شبکه‌ی کند یا گوشی ضعیف، فاصله‌ی TTFB تا FCP می‌تواند چند ثانیه باشد.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">SSR و hydration</p><p class="pd">سرور همان درخت کامپوننت را اجرا می‌کند و خروجی‌اش رشته‌ی HTML است (در React مدرن با <span class="en mono-i">renderToPipeableStream</span> که به‌صورت جریانی بیرون می‌دهد، نه یکجا). مرورگر تقریباً بلافاصله محتوا را می‌بیند. ولی این HTML <b>مرده</b> است: هیچ <span class="en mono-i">onClick</span>ای به آن وصل نیست. بعد همان جاوااسکریپت دانلود می‌شود و React با <span class="en mono-i">hydrateRoot</span> درخت را دوباره طی می‌کند، گره‌های موجود DOM را به کامپوننت‌ها نسبت می‌دهد و شنونده‌های رویداد را می‌نشاند. <b>نکته‌ای که اکثر ارائه‌ها جا می‌اندازند:</b> hydration دقیقاً همان حجم جاوااسکریپت CSR را لازم دارد — SSR جاوااسکریپت را حذف نمی‌کند، فقط اولین تصویر را جلو می‌اندازد. اگر HTML سرور با چیزی که کلاینت می‌سازد نخواند، React خطای hydration mismatch می‌دهد و آن زیردرخت را دور می‌اندازد و از نو می‌سازد.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">مقایسه با SSG و ISR</p><p class="pd">چهار حالت را روی یک محور زمانی بچینید: <b>کِی HTML ساخته می‌شود؟</b> — SSG در زمان <span class="en">build</span> (یک‌بار برای همیشه)؛ ISR در زمان build ولی با بازسازی پس‌زمینه‌ای پس از انقضای <span class="en mono-i">revalidate</span>؛ SSR در زمان هر درخواست؛ CSR در مرورگر کاربر. همین یک محور، کل بحث را مرتب می‌کند. اشاره‌ی کوتاه به PPR و Cache Components در Next.js 16 که یک صفحه را به بخش ایستا و بخش جریانی می‌شکند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۲</span></div>
+      </div>
+
+      <span class="filename">app/ssr/page.tsx — رندر روی سرور در هر درخواست</span>
+<pre>import ReadingsTable from <i>'@/components/ReadingsTable'</i>
+
+<u>// در هر درخواست از نو رندر کن، کش نکن</u>
+export const dynamic = <i>'force-dynamic'</i>
+
+type Row = { id: number; city: string; pm25: number }
+
+export default <b>async function</b> SsrPage() {
+  const res  = await fetch(<i>'https://api.example.com/readings'</i>, {
+    cache: <i>'no-store'</i>,
+  })
+  const rows: Row[] = await res.json()
+
+  <u>// این جدول، پُر و آماده، داخل HTML از سرور بیرون می‌رود</u>
+  return &lt;ReadingsTable rows={rows} /&gt;
+}</pre>
+
+      <span class="filename">app/csr/page.tsx — همان صفحه، رندر در مرورگر</span>
+<pre><i>'use client'</i>
+import { useEffect, useState } from <i>'react'</i>
+import ReadingsTable from <i>'@/components/ReadingsTable'</i>
+
+type Row = { id: number; city: string; pm25: number }
+
+export default <b>function</b> CsrPage() {
+  const [rows, setRows] = useState&lt;Row[] | null&gt;(null)
+
+  useEffect(() =&gt; {
+    fetch(<i>'/api/readings'</i>).then(r =&gt; r.json()).then(setRows)
+  }, [])
+
+  <u>// این تنها چیزی است که در سورس صفحه دیده می‌شود</u>
+  if (!rows) return &lt;p&gt;در حال بارگذاری…&lt;/p&gt;
+
+  return &lt;ReadingsTable rows={rows} /&gt;
+}</pre>
+
+      <div class="point">
+        <div><p class="pt">معیارها: TTFB، FCP، LCP، CLS، INP</p><p class="pd">جدول زیر را روی اسلاید بیاورید. تأکید کنید که <b>سه‌گانه‌ی Core Web Vitals امروز LCP و INP و CLS است</b>؛ INP از مارس ۲۰۲۴ جای FID را گرفت چون FID فقط تأخیر <em>اولین</em> تعامل را می‌سنجید و نه مدت پاسخ را. TTI از Lighthouse 10 حذف شد و جایگزین آزمایشگاهی‌اش TBT است.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>معیار</th><th>چه چیزی را می‌سنجد</th><th class="num">خوب</th><th class="num">ضعیف</th><th>چه کسی تعیینش می‌کند</th></tr></thead>
+          <tbody>
+            <tr><td><b>TTFB</b></td><td>تا رسیدن اولین بایت پاسخ</td><td class="num">≤ 800ms</td><td class="num">&gt; 1800ms</td><td>فاصله‌ی شبکه، پروکسی، زمان رندر سرور</td></tr>
+            <tr><td><b>FCP</b></td><td>اولین پیکسل محتوا روی صفحه</td><td class="num">≤ 1.8s</td><td class="num">&gt; 3.0s</td><td>استراتژی رندر — اینجا SSR می‌برد</td></tr>
+            <tr><td><b>LCP</b><span class="dim"> ★</span></td><td>بزرگ‌ترین عنصر محتوایی</td><td class="num">≤ 2.5s</td><td class="num">&gt; 4.0s</td><td>رندر + تصویر شاخص + فونت</td></tr>
+            <tr><td><b>CLS</b><span class="dim"> ★</span></td><td>جابه‌جایی ناگهانی چیدمان</td><td class="num">≤ 0.1</td><td class="num">&gt; 0.25</td><td>ابعاد نامشخص تصویر، جایگزینی فونت</td></tr>
+            <tr><td><b>INP</b><span class="dim"> ★</span></td><td>تأخیر پاسخ به تعامل کاربر</td><td class="num">≤ 200ms</td><td class="num">&gt; 500ms</td><td>حجم JS و کار روی نخ اصلی</td></tr>
+            <tr><td><b>TBT</b></td><td>جایگزین آزمایشگاهی INP و TTI</td><td class="num">≤ 200ms</td><td class="num">&gt; 600ms</td><td>hydration و حجم bundle</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dim" style="font-size:13.5px; margin-top:-4px">★ = جزو Core Web Vitals گوگل.</p>
+
+      <div class="point">
+        <div><p class="pt">اثر بر سئو — با دقت، نه با شعار</p><p class="pd">جمله‌ی «CSR برای سئو بد است» دیگر نادقیق است. Googlebot جاوااسکریپت را اجرا می‌کند، اما در یک <b>موج دوم</b> و با صف و بودجه‌ی خزش؛ یعنی تأخیر در نمایه‌سازی، نه عدم نمایه‌سازی. نکته‌ی واقعی و بی‌چون‌وچرا این است: <b>خزنده‌های دیگر جاوااسکریپت اجرا نمی‌کنند.</b> وقتی لینکی را در تلگرام یا واتساپ یا لینکدین می‌فرستید، آن سرویس فقط HTML خام را می‌گیرد و تگ‌های <span class="en mono-i">og:title</span> و <span class="en mono-i">og:image</span> را می‌خواند. اگر این تگ‌ها با جاوااسکریپت ساخته شوند، پیش‌نمایش لینک خالی می‌ماند. این مثال برای کلاس بسیار ملموس‌تر از بحث رتبه‌بندی است.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">بار روی سرور</p><p class="pd">اینجا هزینه‌ی SSR را صادقانه بگویید. در CSR سرور فقط یک فایل ایستا می‌فرستد؛ می‌شود آن را روی CDN گذاشت و هزینه‌ی CPU عملاً صفر است. در SSR به ازای <b>هر درخواست</b> کل درخت کامپوننت اجرا می‌شود، داده واکشی می‌شود و رشته ساخته می‌شود. رندر React عمدتاً کاری همگام روی نخ اصلی Node است؛ یعنی یک صفحه‌ی سنگین می‌تواند حلقه‌ی رویداد را بند بیاورد و تأخیر <b>همه‌ی</b> درخواست‌های هم‌زمان را بالا ببرد. سه راه‌حل: microcaching در Nginx (همان بخش قبل)، مرزبندی درست بین Server Component و Client Component، و بردن بخش‌های کند پشت <span class="en mono-i">Suspense</span> تا جریانی شوند.</p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۲</span></div>
+      </div>
+      <div class="point">
+        <div><p class="pt">آنچه فقط اشاره می‌شود</p><p class="pd">تفاوت Server Component با Client Component در سطح API، <span class="en mono-i">use client</span>، ساختار پوشه‌ی <span class="en mono-i">app/</span>، Server Actions، و هر چیزی درباره‌ی hooks و state. اگر پرسیده شد جواب بدهید، ولی اسلاید ندارد.</p></div>
+        <div class="badges"><span class="b b-skip">فقط اشاره</span><span class="b b-min">۰</span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic">
+    <summary><span class="tag r">نفر دوم</span>۵ · CSR در برابر SSR و جمع‌بندی مقایسه‌ای — موضوع ۷۲ <span class="b b-min" style="margin-inline-start:auto">۹ دقیقه</span></summary>
+    <div class="topic-in">
+      <div class="point">
+        <div><p class="pt">مقایسه‌ی سربه‌سر</p><p class="pd">یک جدول، نه دو اسلاید متن. ستون‌ها را طوری بچینید که هیچ‌کدام «برنده‌ی مطلق» نباشد — این نشانه‌ی پختگی ارائه است.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۲</span></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th style="width:22%">معیار</th><th>CSR</th><th>SSR</th></tr></thead>
+          <tbody>
+            <tr><td>HTML کجا ساخته می‌شود</td><td>مرورگر کاربر</td><td>سرور، در هر درخواست</td></tr>
+            <tr><td>TTFB</td><td><b>بهتر</b> — فایل ایستای کوچک</td><td>بدتر — منتظر داده و رندر</td></tr>
+            <tr><td>FCP و LCP</td><td>بدتر — آبشار متوالی</td><td><b>بهتر</b> — محتوا در اولین پاسخ</td></tr>
+            <tr><td>حجم اولین پاسخ</td><td><b>کم</b> (چند کیلوبایت)</td><td>زیاد — کل مارک‌آپ</td></tr>
+            <tr><td>حجم جاوااسکریپت</td><td>یکسان</td><td>یکسان <span class="dim">(SSR آن را حذف نمی‌کند)</span></td></tr>
+            <tr><td>CPU سرور به ازای درخواست</td><td><b>تقریباً صفر</b></td><td>بالا؛ نیاز به کش</td></tr>
+            <tr><td>قابلیت CDN</td><td><b>کامل</b></td><td>فقط با کش و با احتیاط</td></tr>
+            <tr><td>پیش‌نمایش لینک و خزنده‌ها</td><td>خالی، مگر با راه‌حل جانبی</td><td><b>کار می‌کند</b></td></tr>
+            <tr><td>ناوبری بعدی داخل اپ</td><td><b>سریع</b> — فقط داده جابه‌جا می‌شود</td><td>سریع، اگر مسیریابی کلاینت فعال باشد</td></tr>
+            <tr><td>رفتار بدون جاوااسکریپت</td><td>صفحه‌ی سفید</td><td>محتوا دیده می‌شود، تعامل نه</td></tr>
+            <tr><td>پیچیدگی استقرار</td><td><b>کم</b> — فایل ایستا</td><td>یک فرایند زنده، مانیتورینگ، مقیاس‌دهی</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="point">
+        <div><p class="pt">چه اپلیکیشنی کدام استراتژی را می‌خواهد</p><p class="pd">این جدول، اسلاید نتیجه‌گیری بخش رندرینگ است. قاعده‌ی سرانگشتی را هم بگویید: <b>«اگر محتوا برای همه یکسان است، در زمان build بسازش؛ اگر برای هر کاربر فرق دارد ولی باید در نتایج جستجو باشد، روی سرور بسازش؛ اگر پشت لاگین است و سئو معنا ندارد، در مرورگر بسازش.»</b></p></div>
+        <div class="badges"><span class="b b-block">یک بخش</span><span class="b b-min">۳</span></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th style="width:27%">نوع اپلیکیشن</th><th style="width:20%">استراتژی</th><th>چرا</th></tr></thead>
+          <tbody>
+            <tr><td>بلاگ، مستندات، صفحه‌ی معرفی محصول</td><td><b>SSG</b></td><td>محتوا هنگام build معلوم است؛ هزینه‌ی سرور صفر، کل صفحه روی CDN، سئوی بی‌نقص</td></tr>
+            <tr><td>فروشگاه با کاتالوگ بزرگ</td><td><b>SSG + ISR</b></td><td>صفحه‌ی محصول ایستا ساخته می‌شود و با <span class="en mono-i">revalidate</span> هر چند دقیقه تازه می‌شود؛ سبد خرید سمت کلاینت</td></tr>
+            <tr><td>اخبار، قیمت ارز، نتایج زنده</td><td><b>SSR + microcache</b></td><td>داده هر لحظه عوض می‌شود و باید در جستجو بیاید؛ کش یک‌ثانیه‌ای بار را ۱۰۰۰ برابر کم می‌کند</td></tr>
+            <tr><td>داشبورد تحلیلی پشت لاگین</td><td><b>CSR</b></td><td>سئو بی‌معناست، داده شخصی است، تعامل سنگین است و رندر سرور هیچ سودی ندارد</td></tr>
+            <tr><td>پنل با نمودار روی دیتاست بزرگ</td><td><b>پوسته‌ی SSR + داده‌ی CSR</b></td><td>چیدمان و ناوبری از سرور تا سریع دیده شود؛ داده‌ی سنگین جداگانه و به‌صورت جریانی</td></tr>
+            <tr><td>صفحه‌ی کاملاً شخصی‌سازی‌شده با سئو</td><td><b>SSR بدون کش</b> یا <b>PPR</b></td><td>بخش مشترک ایستا و بخش شخصی جریانی — الگوی Cache Components در Next.js 16</td></tr>
+            <tr><td>ابزار داخلی یا افزونه</td><td><b>CSR</b></td><td>زیرساخت را ساده نگه دارید؛ هیچ‌کدام از مزایای SSR اینجا ارزش هزینه ندارد</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="point">
+        <div><p class="pt">بستن حلقه‌ی روایت</p><p class="pd">آخرین اسلاید محتوایی: همان نمودار مسیر، این‌بار با سه برچسب روی سه نقطه — «ترجمه‌ی IP»، «ترجمه‌ی نام»، «ترجمه‌ی داده به HTML». برگردید به پرسش آغازین و بشمارید چند برنامه به بسته دست زدند.</p></div>
+        <div class="badges"><span class="b b-slide">یک اسلاید</span><span class="b b-min">۱٫۵</span></div>
+      </div>
+    </div>
+  </details>
+</section>
+<section id="demo" class="wrap">
+  <div class="sechead"><span class="secnum">۰۴</span><h2>دمو، گام به گام</h2></div>
+  <p class="secsub">۱۵ دقیقه، پنج گام، همان مسیر بخش ۲ ولی این‌بار با ترمینال. برای هر گام آمده: چه چیزی روی پروژکتور دیده می‌شود، چه جمله‌ای گفته می‌شود، چه چیزی ممکن است خراب شود و نقشه‌ی جایگزین چیست. <b>قانون طلایی: هر گام باید یک نسخه‌ی ضبط‌شده هم داشته باشد.</b></p>
+
+  <div class="note warn">
+    <span class="nt">چک‌لیست پیش‌پرواز — شب قبل انجام دهید، نه صبح روز ارائه</span>
+    <ul style="margin:0">
+      <li>کل دمو را یک‌بار کامل با اینترنت قطع اجرا کنید و ببینید چه چیزی می‌شکند.</li>
+      <li><span class="en mono-i">npm run build</span> از قبل انجام شده باشد؛ هیچ‌وقت وسط ارائه build نگیرید.</li>
+      <li>همه‌ی پکیج‌ها نصب و کش شده باشند؛ <span class="en mono-i">npx</span> وسط کلاس یعنی دانلود.</li>
+      <li>فونت ترمینال روی حداقل <b>۱۸ پیکسل</b>، تم روشن با کنتراست بالا. ردیف آخر کلاس باید بخواند.</li>
+      <li>DevTools از قبل باز، روی تب Network، با گزینه‌ی <span class="en mono-i">Disable cache</span> تیک‌خورده.</li>
+      <li>همه‌ی تب‌های اضافه و نوتیفیکیشن‌ها بسته؛ حالت مزاحم نشوید روشن.</li>
+      <li>ضبط ویدیویی کامل دمو روی دسکتاپ، به‌علاوه‌ی <b>اسکرین‌شات هر خروجی کلیدی</b> داخل اسلایدها.</li>
+      <li>یک هات‌اسپات موبایل به‌عنوان اینترنت پشتیبان، و دومی روی دیتای موبایلِ جدا برای گام ۲.</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="n">۱</span><h3>اپ بالا می‌آید و دو آدرس متفاوت پیدا می‌کنیم</h3><span class="t">۲ دقیقه</span></div>
+    <div class="step-b">
+      <div class="row"><div class="k">روی پروژکتور</div><div class="v">ترمینال با سه فرمان و مرورگر روی <span class="en mono-i">localhost:3000</span>. خروجی مهم: <span class="en">IP</span> خصوصی لپ‌تاپ و <span class="en">IP</span> عمومی که <b>با هم فرق دارند</b>.</div></div>
+      <div class="row"><div class="k">فرمان‌ها</div><div class="v">
+<pre>npm run build &amp;&amp; npm start        <u># حالت production روی 3000</u>
+curl -s localhost:3000 | head -c 200
+
+ip -4 addr show | grep "inet "     <u># 192.168.1.23/24  ← خصوصی</u>
+curl -s https://api.ipify.org      <u># 85.198.12.77     ← عمومی</u></pre>
+      </div></div>
+      <div class="row say"><div class="k">جمله</div><div class="v">«این دو عدد را نگاه کنید. لپ‌تاپ من فکر می‌کند آدرسش <span class="en mono-i">192.168.1.23</span> است. ولی هر سروری در اینترنت که من به آن وصل شوم، عدد دیگری می‌بیند. هیچ‌کس در این اتاق آن عدد اول را به لپ‌تاپ من ننوشته — روتر نوشته. بیایید ببینیم این یعنی چه.»</div></div>
+      <div class="row risk"><div class="k">چه خراب می‌شود</div><div class="v"><span class="en mono-i">api.ipify.org</span> در دسترس نباشد یا فیلتر باشد؛ <span class="en mono-i">ip</span> روی مک نباشد.</div></div>
+      <div class="row"><div class="k">جایگزین</div><div class="v">به‌جای ipify از <span class="en mono-i">curl -s ifconfig.me</span> یا هر سایتی که IP را نشان می‌دهد استفاده کنید؛ یا از قبل نتیجه را در یک فایل متنی بگذارید. روی مک: <span class="en mono-i">ipconfig getifaddr en0</span>. در بدترین حالت اسکرین‌شات.</div></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="n">۲</span><h3>از بیرون شبکه در دسترس نیست — و چرا</h3><span class="t">۴ دقیقه</span></div>
+    <div class="step-b">
+      <div class="row"><div class="k">روی پروژکتور</div><div class="v"><b>الف)</b> گوشی دوم روی دیتای موبایلِ خودش، مرورگر روی <span class="en mono-i">http://85.198.12.77:3000</span> ← تایم‌اوت. <b>ب)</b> جدول واقعی NAT روی ترمینال. <b>ج)</b> تونل معکوس که در سه ثانیه مشکل را حل می‌کند.</div></div>
+      <div class="row"><div class="k">جدول NAT واقعی</div><div class="v">
+        <p>این بهترین بخش دمو است، چون همان جدول اسلاید را <b>زنده</b> نشان می‌دهد. Docker دقیقاً همان کاری را می‌کند که روتر خانگی می‌کند: شبکه‌ی خصوصی <span class="en mono-i">172.17.0.0/16</span> و ترجمه با <span class="en mono-i">MASQUERADE</span>.</p>
+<pre><u># قاعده‌ی ترجمه‌ی خروجی — همان کاری که روتر خانگی می‌کند</u>
+sudo iptables -t nat -L POSTROUTING -n -v | grep MASQUERADE
+<u># MASQUERADE  all  --  172.17.0.0/16  0.0.0.0/0</u>
+
+<u># یک اتصال خروجی از داخل کانتینر بساز</u>
+docker run --rm -d --name probe alpine sh -c "while :; do wget -q -O- https://example.com; sleep 2; done"
+
+<u># و حالا: جدول ترجمه‌ی زنده</u>
+sudo conntrack -L -s 172.17.0.0/16
+<u># tcp 6 108 ESTABLISHED src=172.17.0.2 dst=93.184.216.34 sport=45120 dport=443</u>
+<u>#                        src=93.184.216.34 dst=85.198.12.77 sport=443 dport=45120</u>
+
+<u># و این، دقیقاً، همان port forwarding است</u>
+docker run -d -p 8080:3000 routedemo
+sudo iptables -t nat -L DOCKER -n
+<u># DNAT  tcp  --  0.0.0.0/0  0.0.0.0/0  tcp dpt:8080 to:172.17.0.3:3000</u></pre>
+      </div></div>
+      <div class="row say"><div class="k">جمله</div><div class="v">«دو خط خروجی <span class="en mono-i">conntrack</span> را با هم بخوانید: خط اول جهت رفت است، خط دوم چیزی است که کرنل <b>انتظار دارد</b> برگردد. ببینید مبدأ در خط اول با مقصد در خط دوم فرق دارد — این یک ردیف در جدول ترجمه است. و حالا سؤال: اگر بسته‌ای برسد که ردیفی برایش نباشد، کرنل باید آن را به کدام دستگاه داخلی بدهد؟ نمی‌داند. پس دورش می‌اندازد. به همین سادگی، سرور من از بیرون وجود ندارد.»</div></div>
+      <div class="row"><div class="k">رفع مشکل</div><div class="v">
+        <p>دو راه را نشان دهید و تفاوت‌شان را بگویید:</p>
+<pre><u># راه ۱ — port forwarding دستی روی روتر (فقط توضیح، نه اجرا)</u>
+<u>#   WAN 8080  →  192.168.1.23:3000</u>
+
+<u># راه ۲ — تونل معکوس: هیچ تنظیمی روی روتر لازم ندارد</u>
+cloudflared tunnel --url http://localhost:3000
+<u># https://random-words-1234.trycloudflare.com  ← از هر جای دنیا باز می‌شود</u></pre>
+        <p style="margin-top:8px"><b>نکته‌ای که باید صریح گفته شود:</b> راه دوم کار می‌کند چون اتصال <b>از داخل</b> شروع شده و همان ردیف جدول را ساخته است. کل صنعت تونل‌سازی روی همین یک جمله بنا شده.</p>
+      </div></div>
+      <div class="row risk"><div class="k">چه خراب می‌شود</div><div class="v">Docker نصب نباشد یا <span class="en mono-i">conntrack</span> موجود نباشد؛ <span class="en mono-i">sudo</span> در کلاس دردسر شود؛ <span class="en mono-i">cloudflared</span> وصل نشود؛ IP عمومی پشت CGNAT باشد و گوشی دوم اصلاً به جایی نرسد (که خودش یک نکته‌ی آموزشی است، ولی وسط دمو گیج‌کننده است).</div></div>
+      <div class="row"><div class="k">جایگزین</div><div class="v">۱) <span class="en mono-i">conntrack-tools</span> را از قبل نصب کنید و فرمان <span class="en mono-i">sudo</span> را یک‌بار قبل از ارائه بزنید تا رمز کش شود. ۲) اگر Docker نبود، صفحه‌ی مدیریت روتر را باز کنید؛ اکثر روترها جدول NAT یا Connections دارند. ۳) اگر هیچ‌کدام نشد، اسکرین‌شات از پیش گرفته‌شده‌ی همین خروجی‌ها را داخل اسلاید نشان دهید — این گام ارزش <b>دو دقیقه وقت تلف کردن</b> را ندارد، فوراً به اسکرین‌شات سوئیچ کنید.</div></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="n">۳</span><h3>Nginx جلوی اپ می‌نشیند</h3><span class="t">۴ دقیقه</span></div>
+    <div class="step-b">
+      <div class="row"><div class="k">روی پروژکتور</div><div class="v">ویرایشگر با فایل کانفیگ سمت راست، ترمینال سمت چپ. بعد خروجی <span class="en mono-i">/api/whoami</span> قبل و بعد از اضافه شدن هدرها.</div></div>
+      <div class="row"><div class="k">آماده‌سازی</div><div class="v">
+        <p>یک مسیر بسازید که فقط هدرهایی را که به اپ رسیده برگرداند — این گویاترین اثبات وجود پروکسی است:</p>
+        <span class="filename">app/api/whoami/route.ts</span>
+<pre>import { headers } from <i>'next/headers'</i>
+import { NextResponse } from <i>'next/server'</i>
+
+export const dynamic = <i>'force-dynamic'</i>
+
+export <b>async function</b> GET() {
+  const h = await headers()          <u>// از Next.js 15 به بعد async است</u>
+  return NextResponse.json({
+    host:       h.get(<i>'host'</i>),
+    remote:     <i>'—'</i>,
+    xForwarded: h.get(<i>'x-forwarded-for'</i>),
+    xRealIp:    h.get(<i>'x-real-ip'</i>),
+    proto:      h.get(<i>'x-forwarded-proto'</i>),
+  })
+}</pre>
+      </div></div>
+      <div class="row"><div class="k">فرمان‌ها</div><div class="v">
+<pre>sudo nginx -t                <u># اول تست کانفیگ، همیشه</u>
+sudo nginx -s reload         <u># بدون قطع حتی یک اتصال</u>
+
+curl -I http://localhost/    <u># Server: nginx  ← نه Node</u>
+curl -s http://localhost/api/whoami | jq
+<u># { "host": "localhost", "xForwarded": "127.0.0.1", "proto": "http" }</u>
+
+<u># و حالا اپ را فقط روی لوپ‌بک ببندید</u>
+next start -H 127.0.0.1 -p 3000
+ss -tlnp | grep 3000         <u># 127.0.0.1:3000  ← از بیرون غیرقابل اتصال</u></pre>
+      </div></div>
+      <div class="row say"><div class="k">جمله</div><div class="v">«یک‌بار خطوط <span class="en mono-i">proxy_set_header</span> را کامنت می‌کنم و دوباره ریلود می‌کنم… ببینید: حالا <span class="en mono-i">x-forwarded-for</span> خالی است. اپ هیچ راهی ندارد بفهمد کاربر کیست؛ از نظر او همه‌ی کاربران دنیا <span class="en mono-i">127.0.0.1</span> هستند. این دقیقاً همان اتفاقی است که در ایستگاه ۴ افتاد، فقط این‌بار در لایه‌ی اپلیکیشن — و راه‌حلش هم همان است: اطلاعات اصلی را جایی بنویس که ترجمه از بین نبردش.»</div></div>
+      <div class="row risk"><div class="k">چه خراب می‌شود</div><div class="v">پورت ۸۰ اشغال باشد؛ <span class="en mono-i">nginx -t</span> خطا بدهد و وقت تلف شود؛ SELinux یا AppArmor اجازه‌ی اتصال به پورت بالا را ندهد (روی فدورا و سنت‌او‌اس شایع است)؛ <span class="en mono-i">jq</span> نصب نباشد.</div></div>
+      <div class="row"><div class="k">جایگزین</div><div class="v">کانفیگ را روی پورت <span class="en mono-i">8081</span> بگذارید تا با هیچ‌چیز تداخل نکند و نیاز به <span class="en mono-i">sudo</span> برای پورت پایین نباشد. دو فایل کانفیگ از قبل آماده داشته باشید — <span class="en mono-i">with-headers.conf</span> و <span class="en mono-i">without-headers.conf</span> — و به‌جای ویرایش زنده فقط سوئیچ کنید؛ خیلی سریع‌تر و بی‌ریسک‌تر است. به‌جای <span class="en mono-i">jq</span> از <span class="en mono-i">python3 -m json.tool</span> استفاده کنید.</div></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="n">۴</span><h3>همان صفحه، دو بار: CSR و SSR</h3><span class="t">۴ دقیقه</span></div>
+    <div class="step-b">
+      <div class="row"><div class="k">روی پروژکتور</div><div class="v">مرورگر با دو تب: <span class="en mono-i">/csr</span> و <span class="en mono-i">/ssr</span>. سه نما به همین ترتیب: <b>۱)</b> سورس صفحه، <b>۲)</b> تب Network با throttling، <b>۳)</b> Lighthouse.</div></div>
+      <div class="row"><div class="k">ترتیب دقیق</div><div class="v">
+        <p><b>۱. سورس صفحه</b> — <span class="en mono-i">view-source:http://localhost/csr</span> و بعد <span class="en mono-i">/ssr</span>. در اولی با <kbd class="mono-i">Ctrl+F</kbd> دنبال نام یکی از شهرهای جدول بگردید: <b>پیدا نمی‌شود</b>. در دومی: <b>پیدا می‌شود</b>. این تکان‌دهنده‌ترین لحظه‌ی کل دمو است و ۳۰ ثانیه بیشتر وقت نمی‌گیرد.</p>
+        <p><b>۲. تب Network</b> — با <span class="en mono-i">Disable cache</span> و throttling روی <span class="en mono-i">Slow 4G</span> به‌علاوه‌ی <span class="en mono-i">4× CPU slowdown</span> (در تب Performance). سه عدد را بخوانید: حجم پاسخ سند، زمان تا اولین رنگ، و شکل آبشار. در CSR دو درخواست پشت سر هم می‌بینید (سند، بعد JS، بعد <span class="en mono-i">/api/readings</span>)؛ در SSR فقط یکی.</p>
+        <p><b>۳. Lighthouse</b> — حالت Mobile، فقط دسته‌ی Performance. اعداد FCP و LCP و TBT را مقایسه کنید. <b>و صادقانه بگویید که TTFB در SSR بدتر است.</b></p>
+        <p><b>۴. ضربه‌ی آخر</b> — جاوااسکریپت را کامل خاموش کنید (<span class="en mono-i">DevTools → Command Menu → Disable JavaScript</span>) و هر دو صفحه را رفرش کنید. صفحه‌ی CSR فقط «در حال بارگذاری…» نشان می‌دهد، صفحه‌ی SSR کل جدول را. بعد روی صفحه‌ی SSR یک دکمه را بزنید: <b>کار نمی‌کند</b> — و این دقیقاً معنای «صفحه دیده می‌شود ولی زنده نیست» است.</p>
+      </div></div>
+      <div class="row say"><div class="k">جمله</div><div class="v">«دقت کنید چه چیزی را <em>ندیدیم</em>: حجم جاوااسکریپت در هر دو حالت یکسان بود. SSR جاوااسکریپت را حذف نکرد، فقط اولین تصویر را جلو انداخت. هزینه‌اش را هم دیدید: TTFB بدتر شد، چون سرور باید قبل از فرستادن اولین بایت، کل درخت را رندر می‌کرد.»</div></div>
+      <div class="row risk"><div class="k">چه خراب می‌شود</div><div class="v">Lighthouse روی <span class="en mono-i">localhost</span> اعداد غیرواقعی و پرنوسان می‌دهد؛ اجرا شدنش تا ۴۰ ثانیه طول می‌کشد و روی پروژکتور طولانی به نظر می‌رسد؛ throttling یادتان برود و هر دو صفحه یکسان سریع باشند و کل مقایسه بی‌اثر شود.</div></div>
+      <div class="row"><div class="k">جایگزین</div><div class="v"><b>از قبل Lighthouse را اجرا کنید و خروجی HTML هر دو را ذخیره کنید</b> و در کلاس فقط همان دو فایل را باز کنید؛ اعداد هم پایدارترند هم سریع‌تر. اگر throttling فراموش شد، سراغ سورس صفحه و آزمایش خاموش کردن جاوااسکریپت بروید — آن دو تا هیچ‌وقت خراب نمی‌شوند و پیام را کامل می‌رسانند.</div></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="n">۵</span><h3>با داده‌ی واقعی و سنگین — بخش اختیاری</h3><span class="t">۱ دقیقه، اگر وقت ماند</span></div>
+    <div class="step-b">
+      <div class="row"><div class="k">چرا این گام</div><div class="v">تا اینجا مقایسه روی یک جدول کوچک بود و SSR بی‌چون‌وچرا برنده به نظر می‌رسد. با <b>۵٬۰۰۰ ردیف</b> و یک نمودار D3 یا Highcharts، تصویر عوض می‌شود: حجم HTML چند برابر می‌شود، TTFB بالا می‌رود، و زمان رندر سمت سرور در ترمینال قابل اندازه‌گیری است. اینجاست که الگوی سوم معنا پیدا می‌کند: <b>پوسته از سرور، داده‌ی سنگین جداگانه و به‌صورت جریانی</b>.</div></div>
+      <div class="row say"><div class="k">جمله</div><div class="v">«در کارِ روزمره، دیتاستی که با آن سر و کار دارم معمولاً همین اندازه است. و این عدد نشان می‌دهد چرا جواب هیچ‌وقت «همیشه SSR» نیست: با ۵٬۰۰۰ ردیف، SSR فقط جای انتظار را عوض کرد — کاربر به‌جای انتظار برای جاوااسکریپت، منتظر سرور ماند. راه درست این است که چیدمان را از سرور بگیریم و داده را جدا و جریانی.»</div></div>
+      <div class="row risk"><div class="k">چه خراب می‌شود</div><div class="v">رندر ۵٬۰۰۰ ردیف مرورگر را چند ثانیه قفل می‌کند و روی پروژکتور بد به نظر می‌رسد؛ وقت تمام می‌شود.</div></div>
+      <div class="row"><div class="k">جایگزین</div><div class="v">این گام را <b>اولین چیزی</b> بگذارید که حذف می‌کنید. نسخه‌ی جایگزینش یک اسلاید با دو عدد است: حجم HTML و TTFB در دو حالت. اگر اجرایش کردید، از <span class="en mono-i">virtualization</span> استفاده کنید تا مرورگر قفل نشود.</div></div>
+    </div>
+  </div>
+</section>
+<section id="eslaid" class="wrap">
+  <div class="sechead"><span class="secnum">۰۵</span><h2>ساختار اسلایدها</h2></div>
+  <p class="secsub">۴۱ اسلاید برای جلسه‌ی ۹۰ دقیقه‌ای، یعنی به‌طور متوسط کمی بیش از دو دقیقه برای هر اسلاید. نوار رنگی کنار هر اسلاید ارائه‌دهنده را نشان می‌دهد: <span style="color:var(--net)"><b>فیروزه‌ای نفر اول</b></span>، <span style="color:var(--render)"><b>بنفش نفر دوم</b></span>، خاکستری مشترک. ستاره‌دارها در نسخه‌ی ۶۰ دقیقه‌ای حذف می‌شوند.</p>
+
+  <h3>بخش ۰ — قاب‌بندی</h3>
+  <div class="slides">
+    <div class="sl" data-p="0"><div class="no">۰۱</div><div><h4>عنوان</h4><p class="msg">سفر یک درخواست: از کلید Enter تا پیکسل. نام درس، نام دو ارائه‌دهنده، و پنج شماره‌ی موضوع در یک خط.</p><p class="vis"><b>روی اسلاید:</b> فقط تایپوگرافی. هیچ کلیپ‌آرتی.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۲</div><div><h4>یک پرسش</h4><p class="msg">«از Enter تا دیدن صفحه، چند برنامه‌ی مستقل به بسته‌ی شما دست می‌زنند؟» پاسخ را تا جمع‌بندی نگه دارید.</p><p class="vis"><b>روی اسلاید:</b> یک جمله، بزرگ، وسط.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۳</div><div><h4>نقشه‌ی راه</h4><p class="msg">نسخه‌ی ساده‌ی چهار ایستگاهی مسیر. این اسلاید در کل ارائه شش بار برمی‌گردد.</p><p class="vis"><b>روی اسلاید:</b> نمودار چهار جعبه‌ای افقی با فلش دوطرفه.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۴</div><div><h4>NAT و Reverse Proxy در دو لایه</h4><p class="msg">دو ایستگاه یک کار می‌کنند در دو لایه: یکی روی IP و پورت، دیگری روی نام و مسیر.</p><p class="vis"><b>روی اسلاید:</b> دو ستون قرینه، یکی «لایه‌ی شبکه»، یکی «لایه‌ی اپلیکیشن».</p></div></div>
+  </div>
+
+  <h3>بخش ۱ — NAT</h3>
+  <div class="slides">
+    <div class="sl" data-p="1"><div class="no">۰۵</div><div><h4>ایستگاه ۴ — روتر خانگی</h4><p class="msg">همان نمودار، با روتر خانگی پررنگ. الگوی تکرارشونده‌ی کل ارائه از اینجا شروع می‌شود.</p><p class="vis"><b>روی اسلاید:</b> نمودار با یک جعبه‌ی برجسته و بقیه کم‌رنگ.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۶</div><div><h4>خصوصی در برابر عمومی</h4><p class="msg">سه بازه‌ی RFC 1918 با تعداد دقیق آدرس‌ها. این آدرس‌ها نامعتبر نیستند؛ مسیریابی نمی‌شوند.</p><p class="vis"><b>روی اسلاید:</b> جدول سه‌ردیفی + دو ردیف کناری برای CGNAT و link-local.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۷</div><div><h4>چرا NAT ساخته شد</h4><p class="msg">۴٫۳ میلیارد آدرس، حدود ۳٫۷ میلیارد قابل تخصیص، و تاریخ اتمام هر RIR.</p><p class="vis"><b>روی اسلاید:</b> خط زمانی افقی ۲۰۱۱ تا ۲۰۱۹ با پنج نقطه.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۸</div><div><h4>سه نوع NAT</h4><p class="msg">Static یک‌به‌یک، Dynamic با استخر، PAT چند‌به‌یک با فیلد پورت. آنچه در خانه دارید سومی است.</p><p class="vis"><b>روی اسلاید:</b> سه نمودار کوچک کنار هم، با فلش‌هایی که نگاشت را نشان می‌دهند.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۰۹</div><div><h4>جدول ترجمه ★★</h4><p class="msg">مهم‌ترین اسلاید بخش. کلید جستجو یک 5-tuple است، نه یک عدد.</p><p class="vis"><b>روی اسلاید:</b> جدول چهارردیفی بخش ۳ این راهنما، عیناً. ستون Inside Global رنگی.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۰</div><div><h4>چرا سرور خانگی از بیرون نیست</h4><p class="msg">ردیف فقط با ترافیک خروجی ساخته می‌شود؛ بسته‌ی بی‌ردیف دور انداخته می‌شود. یک ناتوانی، نه یک تصمیم امنیتی.</p><p class="vis"><b>روی اسلاید:</b> همان جدول، با یک بسته‌ی ورودی که به دیوار می‌خورد.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۱</div><div><h4>port forwarding و سه راه دیگر</h4><p class="msg">ردیف دستی و دائمی؛ به‌علاوه UPnP/PCP، hole punching با STUN، و تونل معکوس.</p><p class="vis"><b>روی اسلاید:</b> جدول چهارستونی: راه‌حل / چه کسی ردیف را می‌سازد / نیاز به دسترسی روتر / زیر CGNAT کار می‌کند؟</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۲</div><div><h4>هزینه‌ی NAT <span class="b b-skip">★</span></h4><p class="msg">شکستن اصل انتها به انتها: FTP فعال و SIP، سختی همتا‌به‌همتا، حالت‌مندی روتر، ناممکن شدن ردیابی زیر CGNAT.</p><p class="vis"><b>روی اسلاید:</b> فهرست چهار موردی، بدون تصویر.</p></div></div>
+  </div>
+
+  <h3>بخش ۲ — Reverse Proxy</h3>
+  <div class="slides">
+    <div class="sl" data-p="1"><div class="no">۱۳</div><div><h4>ایستگاه ۷ — Reverse Proxy</h4><p class="msg">گذار: «آن‌سوی اینترنت هم یک نفر به همین دلیل نشسته و آدرس ترجمه می‌کند.»</p><p class="vis"><b>روی اسلاید:</b> نمودار با جعبه‌ی پروکسی برجسته.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۴</div><div><h4>Forward در برابر Reverse</h4><p class="msg">یکی هویت کلاینت را پنهان می‌کند، دیگری هویت سرور را.</p><p class="vis"><b>روی اسلاید:</b> جدول شش‌ردیفی بخش ۳، به‌علاوه‌ی دو نمودار کوچک قرینه بالای ستون‌ها.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۵</div><div><h4>شش کاری که در لبه انجام می‌شود</h4><p class="msg">شش کار که بهتر است یک‌جا انجام شود تا در هر سرویس تکرار شود.</p><p class="vis"><b>روی اسلاید:</b> شش کارت در شبکه‌ی ۳×۲ با آیکون ساده.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۶</div><div><h4>خاتمه‌ی TLS و SNI</h4><p class="msg">نام دامنه قبل از رمزنگاری و به‌صورت متن ساده می‌رود؛ به همین دلیل یک IP صدها گواهی دارد.</p><p class="vis"><b>روی اسلاید:</b> دیاگرام دست‌دادن با ClientHello برجسته، و سه حالت termination / passthrough / bridging زیرش.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۷</div><div><h4>یک IP، سه سرویس</h4><p class="msg">مسیریابی بر اساس Host و path — قرینه‌ی مستقیم جدول NAT.</p><p class="vis"><b>روی اسلاید:</b> یک جعبه‌ی Nginx با سه فلش خروجی به 3000 و 8000 و پوشه‌ی فایل ایستا.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۸</div><div><h4>کش و microcaching</h4><p class="msg">کش یک‌ثانیه‌ای روی صفحه‌ی داینامیک، بار سرور را از ۱۰۰۰ درخواست به ۱ می‌رساند.</p><p class="vis"><b>روی اسلاید:</b> دو ستون عدد قبل/بعد، به‌علاوه‌ی چهار خط کد <span class="en mono-i">proxy_cache_valid 200 1s;</span></p></div></div>
+    <div class="sl" data-p="1"><div class="no">۱۹</div><div><h4>محدودسازی نرخ و فشرده‌سازی <span class="b b-skip">★</span></h4><p class="msg">leaky bucket با burst و nodelay؛ gzip با نسبت ۴ تا ۷ برابر. هر دو در لبه، نه در اپ.</p><p class="vis"><b>روی اسلاید:</b> یک خط کد <span class="en mono-i">limit_req_zone</span> و یک نمودار سطل.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۰</div><div><h4>Reverse Proxy در برابر Load Balancer</h4><p class="msg">نقش در برابر قابلیت. هر LB لایه‌ی ۷ یک پروکسی معکوس است؛ عکسش درست نیست.</p><p class="vis"><b>روی اسلاید:</b> دو دایره‌ی متداخل (نمودار ون) با سه مثال در هر ناحیه.</p></div></div>
+  </div>
+
+  <h3>بخش ۳ — Nginx</h3>
+  <div class="slides">
+    <div class="sl" data-p="1"><div class="no">۲۱</div><div><h4>Nginx در عمل</h4><p class="msg">«گفتیم چه کسی باید آنجا بنشیند؛ حالا ببینیم فایل پیکربندی‌اش چه شکلی است.»</p><p class="vis"><b>روی اسلاید:</b> لوگوی Nginx + سال ۲۰۰۴ + نسخه‌ی پایدار فعلی ۱٫۳۰٫۵.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۲</div><div><h4>مسئله‌ی C10K ★★</h4><p class="msg">یک نخ به ازای هر اتصال در برابر حلقه‌ی رویداد. اتصال بی‌کار یک ساختمان‌داده است، نه یک نخ.</p><p class="vis"><b>روی اسلاید:</b> دو نمودار کنار هم — چپ: ۱۰٬۰۰۰ نخ؛ راست: ۴ worker با حلقه. عدد ۲٫۵MB به ازای ۱۰٬۰۰۰ اتصال زیرش.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۳</div><div><h4>master و worker <span class="b b-skip">★</span></h4><p class="msg">master با root پورت را می‌گیرد، workerها امتیاز را کم می‌کنند. نتیجه: ریلود بدون قطع اتصال.</p><p class="vis"><b>روی اسلاید:</b> نمودار درختی فرایندها + خروجی <span class="en mono-i">ps</span>.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۴</div><div><h4>ساختار پیکربندی</h4><p class="msg">main ← events ← http ← server ← location، با وراثت از بالا به پایین.</p><p class="vis"><b>روی اسلاید:</b> کد <span class="en mono-i">nginx.conf</span> بخش ۳ این راهنما، با تودرتویی رنگی. حداکثر ۲۰ خط روی اسلاید — بقیه را بشکنید.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۵</div><div><h4>بلوک server و ترتیب location ★★</h4><p class="msg">پنج مرحله‌ی تطبیق location. ترتیب نوشتن تعیین‌کننده نیست، مگر برای عبارات منظم.</p><p class="vis"><b>روی اسلاید:</b> فلوچارت پنج مرحله‌ای + کد بلوک server.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۶</div><div><h4>اسلش انتهایی در proxy_pass</h4><p class="msg">یک کاراکتر، دو رفتار کاملاً متفاوت.</p><p class="vis"><b>روی اسلاید:</b> دو خط کد کنار هم با مسیر نهایی زیر هرکدام، با رنگ قرمز و سبز.</p></div></div>
+    <div class="sl" data-p="1"><div class="no">۲۷</div><div><h4>هدرهای X-Forwarded ★★</h4><p class="msg">بدون این هدرها، اپ همه‌ی کاربران را ۱۲۷٫۰٫۰٫۱ می‌بیند. و: کلاینت هم می‌تواند جعل‌شان کند.</p><p class="vis"><b>روی اسلاید:</b> چهار خط <span class="en mono-i">proxy_set_header</span> + خروجی JSON مسیر <span class="en mono-i">/api/whoami</span> در دو حالت.</p></div></div>
+  </div>
+
+  <h3>بخش ۴ — SSR</h3>
+  <div class="slides">
+    <div class="sl" data-p="2"><div class="no">۲۸</div><div><h4>ایستگاه ۹ — سرور رندر</h4><p class="msg">«بسته رسید. حالا پشت پورت ۳۰۰۰ چه خبر است؟»</p><p class="vis"><b>روی اسلاید:</b> نمودار با ایستگاه ۹ برجسته و نیمه‌ی چپ نمودار کم‌رنگ.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۲۹</div><div><h4>مرورگر با HTML چه می‌کند</h4><p class="msg">بایت ← توکن ← DOM، به‌موازات CSSOM، بعد layout و paint. و: مرورگر می‌تواند HTML ناقص را رنگ کند.</p><p class="vis"><b>روی اسلاید:</b> خط لوله‌ی افقی شش‌مرحله‌ای.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۰</div><div><h4>CSR: ترتیب اجرا در مرورگر ★★</h4><p class="msg">آبشار متوالی: سند ← JS ← داده ← رندر. هیچ مرحله‌ای زودتر از قبلی شروع نمی‌شود.</p><p class="vis"><b>روی اسلاید:</b> نمودار آبشاری زمانی با ناحیه‌ی سفیدِ برجسته بین TTFB و FCP.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۱</div><div><h4>SSR</h4><p class="msg">همان نمودار آبشاری، ولی محتوا در همان پاسخ اول. TTFB بدتر، FCP بهتر.</p><p class="vis"><b>روی اسلاید:</b> دقیقاً همان قالب اسلاید ۳۰ تا مقایسه‌ی بصری بی‌واسطه باشد.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۲</div><div><h4>hydration ★★</h4><p class="msg">HTML می‌آید ولی مرده است. React درخت را دوباره طی می‌کند تا رویدادها بنشینند. حجم JS تغییری نمی‌کند.</p><p class="vis"><b>روی اسلاید:</b> سه فریم: HTML خاکستری ← JS در حال دانلود ← درخت رنگی و فعال.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۳</div><div><h4>تفاوت کد در دو حالت</h4><p class="msg">تنها تفاوت واقعی: <span class="en mono-i">'use client'</span> و اینکه واکشی داده کجا اتفاق می‌افتد.</p><p class="vis"><b>روی اسلاید:</b> دو قطعه کد کنار هم، هرکدام حداکثر ۱۲ خط، با خط‌های متفاوت هایلایت‌شده.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۴</div><div><h4>HTML کِی ساخته می‌شود</h4><p class="msg">پرسش واحد: HTML کِی ساخته می‌شود؟ build / build+بازسازی / هر درخواست / در مرورگر.</p><p class="vis"><b>روی اسلاید:</b> یک محور زمانی با چهار نشانگر: SSG، ISR، SSR، CSR.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۵</div><div><h4>معیارها ★★</h4><p class="msg">Core Web Vitals امروز LCP و INP و CLS است. INP از مارس ۲۰۲۴ جای FID را گرفت.</p><p class="vis"><b>روی اسلاید:</b> جدول شش‌ردیفی معیارها با آستانه‌ها؛ سه ردیف Core Web Vitals رنگی.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۶</div><div><h4>اثر بر SEO و link preview</h4><p class="msg">Googlebot جاوااسکریپت را اجرا می‌کند؛ خزنده‌ی تلگرام و واتساپ نه. تگ‌های OG باید در HTML خام باشند.</p><p class="vis"><b>روی اسلاید:</b> دو اسکرین‌شات واقعی از پیش‌نمایش لینک در تلگرام: یکی پر، یکی خالی.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۷</div><div><h4>بار روی سرور</h4><p class="msg">CSR: فایل ایستا، CPU صفر، CDN کامل. SSR: اجرای درخت در هر درخواست، و بلوکه شدن حلقه‌ی رویداد.</p><p class="vis"><b>روی اسلاید:</b> دو نمودار میله‌ای CPU بر حسب تعداد درخواست هم‌زمان + جعبه‌ی «راه‌حل: microcache» که به اسلاید ۱۸ ارجاع می‌دهد.</p></div></div>
+  </div>
+
+  <h3>بخش ۵ — مقایسه، دمو، جمع‌بندی</h3>
+  <div class="slides">
+    <div class="sl" data-p="2"><div class="no">۳۸</div><div><h4>CSR در برابر SSR ★★</h4><p class="msg">یازده معیار. هیچ ستونی برنده‌ی مطلق نیست — و همین نکته است.</p><p class="vis"><b>روی اسلاید:</b> جدول یازده‌ردیفی بخش ۳، با نشان‌گذاری برنده در هر ردیف.</p></div></div>
+    <div class="sl" data-p="2"><div class="no">۳۹</div><div><h4>کدام اپ، کدام استراتژی</h4><p class="msg">قاعده‌ی سرانگشتی سه‌جمله‌ای، بعد جدول هفت‌ردیفی.</p><p class="vis"><b>روی اسلاید:</b> جدول تصمیم؛ ستون استراتژی رنگی.</p></div></div>
+    <div class="sl" data-p="0"><div class="no">۴۰</div><div><h4>دمو</h4><p class="msg">فهرست پنج گام، تا کلاس بداند کجای دمو است. بین گام‌ها به این اسلاید برگردید.</p><p class="vis"><b>روی اسلاید:</b> پنج گام شماره‌دار با تیک خوردن تدریجی.</p></div></div>
+    <div class="sl" data-p="0"><div class="no">۴۱</div><div><h4>نتیجه‌گیری</h4><p class="msg">سه ترجمه روی یک مسیر: IP و port، Host و path، داده به HTML. بعد پاسخ پرسش اسلاید ۲ و الگوی مشترک سه لایه.</p><p class="vis"><b>روی اسلاید:</b> سه کارت لایه‌ها، پاسخ پرسش آغازین، و یک بند نکته‌ی عملی. منابع در یادداشت گوینده می‌آید، نه روی اسلاید.</p></div></div>
+  </div>
+</section>
+
+<section id="zaman" class="wrap">
+  <div class="sechead"><span class="secnum">۰۶</span><h2>دو جدول زمان‌بندی</h2></div>
+  <p class="secsub">قبل از ارائه تصمیم بگیرید کدام نسخه را اجرا می‌کنید و روی همان تمرین کنید. بدترین حالت این است که با نسخه‌ی ۹۰ دقیقه‌ای شروع کنید و دقیقه‌ی ۵۰ بفهمید باید نصفش را حذف کنید.</p>
+
+  <h3>جلسه‌ی ۹۰ دقیقه‌ای — نسخه‌ی کامل</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th class="num" style="width:11%">دقیقه</th><th class="num" style="width:9%">مدت</th><th style="width:12%">ارائه‌دهنده</th><th>بخش</th><th class="num" style="width:14%">اسلایدها</th></tr></thead>
+      <tbody>
+        <tr><td class="num">۰۰–۰۴</td><td class="num">۴</td><td>نفر اول</td><td>قاب‌بندی، پرسش آغازین، نقشه‌ی راه، ستون فکری</td><td class="num">۱–۴</td></tr>
+        <tr><td class="num">۰۴–۲۱</td><td class="num">۱۷</td><td>نفر اول</td><td>NAT: بازه‌های خصوصی، بحران IPv4، سه نوع، جدول ترجمه، در دسترس نبودن، port forwarding، هزینه</td><td class="num">۵–۱۲</td></tr>
+        <tr><td class="num">۲۱–۳۴</td><td class="num">۱۳</td><td>نفر اول</td><td>Reverse Proxy: forward/reverse، TLS و SNI، مسیریابی، کش، نرخ، نسبت با LB</td><td class="num">۱۳–۲۰</td></tr>
+        <tr><td class="num">۳۴–۴۵</td><td class="num">۱۱</td><td>نفر اول</td><td>Nginx: C10K، master/worker، ساختار کانفیگ، server و location، proxy_pass، X-Forwarded</td><td class="num">۲۱–۲۷</td></tr>
+        <tr><td class="num">۴۵–۴۷</td><td class="num">۲</td><td>هر دو</td><td><b>تعویض ارائه‌دهنده</b> + نفس گرفتن. عمداً در جدول است.</td><td class="num">۲۸</td></tr>
+        <tr><td class="num">۴۷–۶۰</td><td class="num">۱۳</td><td>نفر دوم</td><td>SSR: خط لوله‌ی مرورگر، CSR و صفحه‌ی سفید، SSR، hydration، کد، چهار حالت، معیارها، سئو، بار سرور</td><td class="num">۲۹–۳۷</td></tr>
+        <tr><td class="num">۶۰–۶۹</td><td class="num">۹</td><td>نفر دوم</td><td>مقایسه‌ی سربه‌سر و جدول تصمیم</td><td class="num">۳۸–۳۹</td></tr>
+        <tr><td class="num">۶۹–۸۴</td><td class="num">۱۵</td><td>هر دو</td><td><b>دمو</b>: پنج گام. نفر دوم تایپ می‌کند، نفر اول گام‌های ۱ تا ۳ را روایت می‌کند.</td><td class="num">۴۰</td></tr>
+        <tr><td class="num">۸۴–۹۰</td><td class="num">۶</td><td>نفر اول</td><td>سه ترجمه، بستن حلقه، پرسش و پاسخ</td><td class="num">۴۱</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>جلسه‌ی ۶۰ دقیقه‌ای — نسخه‌ی فشرده</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th class="num" style="width:11%">دقیقه</th><th class="num" style="width:9%">مدت</th><th style="width:12%">ارائه‌دهنده</th><th>بخش</th><th class="num" style="width:14%">اسلایدها</th></tr></thead>
+      <tbody>
+        <tr><td class="num">۰۰–۰۳</td><td class="num">۳</td><td>نفر اول</td><td>قاب‌بندی — پرسش آغازین و نقشه‌ی راه در یک اسلاید ادغام می‌شوند</td><td class="num">۱–۴</td></tr>
+        <tr><td class="num">۰۳–۱۴</td><td class="num">۱۱</td><td>نفر اول</td><td>NAT بدون اسلاید ۱۲؛ بحران IPv4 در ۴۵ ثانیه</td><td class="num">۵–۱۱</td></tr>
+        <tr><td class="num">۱۴–۲۳</td><td class="num">۹</td><td>نفر اول</td><td>Reverse Proxy بدون اسلاید ۱۹؛ کش فقط در حد microcaching</td><td class="num">۱۳–۱۸، ۲۰</td></tr>
+        <tr><td class="num">۲۳–۳۰</td><td class="num">۷</td><td>نفر اول</td><td>Nginx بدون اسلاید ۲۳؛ C10K در یک اسلاید</td><td class="num">۲۱، ۲۲، ۲۴–۲۷</td></tr>
+        <tr><td class="num">۳۰–۳۹</td><td class="num">۹</td><td>نفر دوم</td><td>SSR: خط لوله در یک جمله؛ تمرکز روی CSR، SSR، hydration و معیارها</td><td class="num">۲۸، ۳۰–۳۳، ۳۵</td></tr>
+        <tr><td class="num">۳۹–۴۵</td><td class="num">۶</td><td>نفر دوم</td><td>سئو، بار سرور، مقایسه‌ی سربه‌سر، جدول تصمیم — فشرده</td><td class="num">۳۶–۳۹</td></tr>
+        <tr><td class="num">۴۵–۵۵</td><td class="num">۱۰</td><td>هر دو</td><td><b>دمو</b>: فقط گام‌های ۱، ۲ (کوتاه‌شده)، ۳ و ۴</td><td class="num">۴۰</td></tr>
+        <tr><td class="num">۵۵–۶۰</td><td class="num">۵</td><td>نفر اول</td><td>جمع‌بندی و پرسش</td><td class="num">۴۱</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <span class="nt">در نسخه‌ی ۶۰ دقیقه‌ای دقیقاً این‌ها حذف می‌شوند</span>
+    <ul style="margin:0">
+      <li><b>اسلاید ۱۲ — هزینه‌ی NAT.</b> فقط یک جمله: «NAT اصل انتها به انتها را می‌شکند و همتا‌به‌همتا را سخت می‌کند.»</li>
+      <li><b>اسلاید ۱۹ — محدودسازی نرخ و فشرده‌سازی.</b> به فهرست شش‌کاره‌ی اسلاید ۱۵ منتقل می‌شود، بدون باز شدن.</li>
+      <li><b>اسلاید ۲۳ — master/worker.</b> فقط در دمو موقع <span class="en mono-i">nginx -s reload</span> یک جمله گفته می‌شود.</li>
+      <li><b>اسلاید ۲۹ — خط لوله‌ی مرورگر.</b> به یک جمله در ابتدای اسلاید ۳۰ تبدیل می‌شود.</li>
+      <li><b>اسلاید ۳۴ — چهار حالت روی محور.</b> SSG و ISR فقط نام برده می‌شوند.</li>
+      <li><b>گام ۵ دمو</b> و <b>بخش تونل معکوس در گام ۲</b>.</li>
+      <li>جزئیات port forwarding: فقط مفهوم می‌ماند، سه راه دیگر حذف می‌شوند.</li>
+    </ul>
+    <p style="margin-top:10px"><b>آنچه هرگز حذف نمی‌شود:</b> جدول ترجمه‌ی NAT، قرینگی NAT و Reverse Proxy، ترتیب تطبیق location، hydration، جدول معیارها، و گام ۴ دمو. این‌ها ستون فقرات ارائه‌اند.</p>
+  </div>
+</section>
+<section id="porsesh" class="wrap">
+  <div class="sechead"><span class="secnum">۰۷</span><h2>پرسش‌های محتمل</h2></div>
+  <p class="secsub">شانزده پرسشی که با احتمال بالا پرسیده می‌شود، با پاسخ کوتاه و دقیق. پاسخ‌ها عمداً کوتاه‌اند: در جلسه‌ی پرسش و پاسخ، جواب سی‌ثانیه‌ای بهتر از جواب سه‌دقیقه‌ای است. اگر جواب را نمی‌دانید، بگویید نمی‌دانید — این از حدس زدن نمره‌ی بیشتری می‌گیرد.</p>
+
+  <details class="qa"><summary>NAT یک فایروال است؟</summary><div class="ans">
+    <p>نه. فایروال بر اساس <b>سیاست</b> تصمیم می‌گیرد چه چیزی عبور کند؛ NAT صرفاً به‌دلیل نبود ردیف در جدول ترجمه نمی‌داند بسته‌ی ورودی را به کجا بفرستد و دورش می‌اندازد. اثر جانبی‌اش شبیه فایروال است ولی مکانیزمش نیست، و اصلاً برای این طراحی نشده. نتیجه‌ی عملی: تکیه کردن بر NAT به‌عنوان لایه‌ی امنیتی اشتباه است — یک بدافزار داخل شبکه با اتصال خروجی، NAT را کاملاً دور می‌زند.</p>
+  </div></details>
+
+  <details class="qa"><summary>با IPv6 دیگر NAT لازم نیست؟</summary><div class="ans">
+    <p>برای صرفه‌جویی در آدرس، نه — فضای ۱۲۸ بیتی آن‌قدر بزرگ است که این انگیزه از بین می‌رود و هر دستگاه می‌تواند آدرس یکتای جهانی داشته باشد. ولی آن ویژگی جانبیِ «از بیرون نمی‌شود وصل شد» با IPv6 <b>از بین می‌رود</b>، پس همان کار را باید یک فایروال حالت‌مند انجام دهد که ترافیک ورودیِ بدون اتصال متناظر را رد کند. IETF در RFC 4864 صریحاً NAT را برای IPv6 توصیه نمی‌کند و جایگزین‌هایش را فهرست کرده.</p>
+  </div></details>
+
+  <details class="qa"><summary>فرق reverse proxy با load balancer دقیقاً چیست؟</summary><div class="ans">
+    <p>یکی نقش است، دیگری قابلیت. reverse proxy یعنی «واسطه‌ای که به‌نمایندگی از سرور پاسخ می‌دهد»؛ توزیع بار یکی از کارهایی است که این واسطه می‌تواند بکند. هر توزیع‌کننده‌ی بار لایه‌ی ۷ ذاتاً پروکسی معکوس است، ولی پروکسی معکوسی که فقط یک سرور پشتش دارد هیچ باری توزیع نمی‌کند و همچنان پروکسی معکوس است. ضمناً توزیع بار لایه‌ی ۴ اصلاً پروکسی HTTP نیست و محتوای درخواست را نمی‌بیند.</p>
+  </div></details>
+
+  <details class="qa"><summary>چرا Nginx بگذاریم؟ Node خودش می‌تواند روی پورت ۴۴۳ گوش بدهد.</summary><div class="ans">
+    <p>می‌تواند، ولی چند کار را بد انجام می‌دهد: خاتمه‌ی TLS و مدیریت گواهی، سرو کردن فایل ایستا (Nginx با <span class="en mono-i">sendfile</span> در فضای هسته کپی می‌کند و اصلاً وارد زمان اجرای جاوااسکریپت نمی‌شود)، جذب کلاینت‌های کند بدون اشغال حلقه‌ی رویداد، کش، فشرده‌سازی و محدودسازی نرخ. به‌علاوه یک نکته‌ی عملیاتی: Nginx اجازه می‌دهد نسخه‌ی جدید اپ را بالا بیاورید و ترافیک را بدون قطع جابه‌جا کنید. برای یک پروژه‌ی کلاسی لازم نیست؛ برای هر چیزی که کاربر واقعی دارد لازم است.</p>
+  </div></details>
+
+  <details class="qa"><summary>اگر TLS در پروکسی خاتمه پیدا کند، ترافیک داخلی رمز نیست. خطرناک نیست؟</summary><div class="ans">
+    <p>بستگی به مدل تهدید دارد. اگر پروکسی و اپ روی یک ماشین‌اند و اپ فقط روی <span class="en mono-i">127.0.0.1</span> گوش می‌دهد، ترافیک از کارت شبکه عبور نمی‌کند و ریسک عملاً صفر است. اگر بین دو ماشین در یک شبکه‌ی مشترک است، یا استاندارد نظارتی دارید، باید دوباره رمز کنید (bridging) یا mTLS داخلی بگذارید. سه گزینه‌ی termination و passthrough و bridging دقیقاً برای همین انتخاب وجود دارند.</p>
+  </div></details>
+
+  <details class="qa"><summary>چطور یک IP می‌تواند صدها دامنه با گواهی‌های مختلف داشته باشد؟</summary><div class="ans">
+    <p>با <span class="en">SNI</span>، افزونه‌ای در TLS (RFC 6066). کلاینت در پیام <span class="en mono-i">ClientHello</span> — که هنوز رمز نشده — نام دامنه‌ی مقصد را می‌فرستد، سرور بر اساس آن گواهی درست را انتخاب می‌کند و بعد دست‌دادن ادامه پیدا می‌کند. قبل از SNI، واقعاً هر گواهی به یک IP اختصاصی نیاز داشت. نکته‌ی جانبی: چون این نام متن ساده است، قابل مشاهده و فیلتر کردن است؛ <span class="en">ECH</span> تلاشی برای رمز کردن همین بخش است.</p>
+  </div></details>
+
+  <details class="qa"><summary>Nginx همیشه از Apache سریع‌تر است؟</summary><div class="ans">
+    <p>نه. برتری Nginx در سناریوی <b>اتصال‌های هم‌زمان زیاد و عمدتاً بی‌کار</b> است — مثلاً هزاران کلاینت موبایل با keep-alive. در سناریوی تعداد کم اتصال و کار سنگین CPU، تفاوت ناچیز است. ضمناً Apache از نسخه‌ی ۲٫۴ ماژول <span class="en mono-i">event MPM</span> دارد که مدل رویدادمحور را پیاده می‌کند. تفاوت واقعی امروز بیشتر در فرهنگ پیکربندی و اکوسیستم است تا در عدد خام کارایی.</p>
+  </div></details>
+
+  <details class="qa"><summary>پس SSR همیشه سریع‌تر است؟</summary><div class="ans">
+    <p>نه، و این را باید با معیار مشخص جواب داد: SSR معمولاً <b>FCP و LCP</b> بهتری دارد و <b>TTFB بدتری</b>، چون سرور باید قبل از فرستادن اولین بایت رندر کند. در ناوبری‌های بعدیِ داخل اپ، CSR سریع‌تر است چون فقط داده جابه‌جا می‌شود. و حجم جاوااسکریپتی که کاربر دانلود می‌کند در هر دو یکسان است، پس INP بهتر نمی‌شود. «سریع‌تر» بدون گفتن «در کدام معیار» جمله‌ی بی‌معنایی است.</p>
+  </div></details>
+
+  <details class="qa"><summary>hydration دقیقاً چه هزینه‌ای دارد؟</summary><div class="ans">
+    <p>کل بسته‌ی جاوااسکریپت باید دانلود، پارس و اجرا شود، و بعد React یک‌بار کامل درخت کامپوننت را روی کلاینت اجرا می‌کند تا آن را با DOM موجود تطبیق دهد و شنونده‌های رویداد را وصل کند. این کار روی <b>نخ اصلی</b> انجام می‌شود، پس در طول آن صفحه به کلیک پاسخ نمی‌دهد — همان چیزی که TBT اندازه می‌گیرد. اگر HTML سرور با خروجی کلاینت نخواند، React آن زیردرخت را دور می‌اندازد و از نو می‌سازد که هزینه‌اش دو برابر می‌شود.</p>
+  </div></details>
+
+  <details class="qa"><summary>اگر SSG ارزان‌تر و سریع‌تر است، چرا اصلاً SSR؟</summary><div class="ans">
+    <p>چون SSG فقط وقتی ممکن است که محتوا در زمان build معلوم باشد و برای همه یکسان. سه جا نمی‌شود: محتوایی که در هر درخواست عوض می‌شود (قیمت، موجودی، نتایج زنده)، محتوایی که به کاربر وابسته است (صفحه‌ی حساب)، و سایتی با صدها هزار صفحه که build کردن همه‌شان ساعت‌ها طول می‌کشد. ISR حالت میانی است و PPR تلاش می‌کند هر دو را در یک صفحه جمع کند.</p>
+  </div></details>
+
+  <details class="qa"><summary>هدر <span class="en mono-i">X-Forwarded-For</span> قابل جعل است؟</summary><div class="ans">
+    <p>بله، کاملاً — کلاینت می‌تواند هر مقداری در آن بگذارد. امن بودنش به این بستگی دارد که پروکسی چه می‌کند: اگر با <span class="en mono-i">proxy_set_header X-Forwarded-For $remote_addr;</span> مقدار قبلی را <b>بازنویسی</b> کند، جعل بی‌اثر می‌شود. اگر با <span class="en mono-i">$proxy_add_x_forwarded_for</span> به زنجیره اضافه کند، اپ باید بداند چند پروکسی مورد اعتماد در مسیر است و از سمت راست بشمارد. راه درست‌تر، ماژول <span class="en mono-i">real_ip</span> با <span class="en mono-i">set_real_ip_from</span> است که فهرست پروکسی‌های معتبر را صریح می‌کند.</p>
+  </div></details>
+
+  <details class="qa"><summary>حداکثر چند دستگاه می‌توانند پشت یک IP عمومی باشند؟</summary><div class="ans">
+    <p>عدد ساده‌اش ۶۵٬۵۳۵ است (فیلد پورت ۱۶ بیتی)، ولی این کف ماجراست نه سقف: چون کلید جدول شامل IP و پورت مقصد هم هست، یک پورت ترجمه‌شده می‌تواند هم‌زمان برای چند مقصد متفاوت استفاده شود. در عمل محدودیت واقعی حافظه و ظرفیت جدول <span class="en">conntrack</span> روتر است. برای CGNAT اپراتورها معمولاً چند هزار مشترک را پشت یک IP می‌گذارند و به هر مشترک یک بازه‌ی پورت تخصیص می‌دهند تا بتوانند بعداً ترافیک را به کسی نسبت دهند.</p>
+  </div></details>
+
+  <details class="qa"><summary>چرا WebSocket پشت Nginx نیاز به تنظیم جدا دارد؟</summary><div class="ans">
+    <p>چون WebSocket با یک درخواست HTTP معمولی شروع می‌شود که هدرهای <span class="en mono-i">Upgrade: websocket</span> و <span class="en mono-i">Connection: Upgrade</span> دارد، و Nginx به‌صورت پیش‌فرض هدرهای <span class="en">hop-by-hop</span> را به بک‌اند منتقل نمی‌کند. باید صریحاً <span class="en mono-i">proxy_http_version 1.1;</span> بگذارید و آن دو هدر را دستی ست کنید. نکته‌ی ظریف: مقدار <span class="en mono-i">Connection</span> نباید ثابت <span class="en mono-i">upgrade</span> باشد، چون برای درخواست‌های عادی اتصال را خراب می‌کند — به همین دلیل از بلوک <span class="en mono-i">map</span> استفاده می‌شود.</p>
+  </div></details>
+
+  <details class="qa"><summary>INP دقیقاً چه چیزی را عوض کرد و TTI چه شد؟</summary><div class="ans">
+    <p>FID فقط <b>تأخیر شروع</b> اولین تعامل را می‌سنجید، نه اینکه پردازش آن تعامل چقدر طول کشید — پس سایت‌هایی با نمره‌ی خوب FID می‌توانستند در عمل کند باشند. INP از مارس ۲۰۲۴ جایگزین شد و کل چرخه را می‌سنجد: از رویداد تا رنگ شدن پاسخ، و تقریباً بدترین تعامل کل بازدید را گزارش می‌کند (آستانه‌ی خوب: ۲۰۰ میلی‌ثانیه). TTI هم از Lighthouse 10 حذف شد چون بسیار پرنوسان بود؛ جایگزین آزمایشگاهی‌اش TBT است.</p>
+  </div></details>
+
+  <details class="qa"><summary>Server Component همان SSR است؟</summary><div class="ans">
+    <p>نه، دو محور جدا هستند. <b>SSR</b> یعنی HTML روی سرور تولید شود. <b>Server Component</b> یعنی کد آن کامپوننت هرگز به کلاینت فرستاده نشود. یک Client Component هم روی سرور SSR می‌شود (HTML اولیه‌اش تولید می‌شود) و هم جاوااسکریپتش به مرورگر می‌رود و hydrate می‌شود. یک Server Component فقط خروجی‌اش می‌رود. به بیان دیگر: SSR درباره‌ی <em>کِی</em> HTML ساخته می‌شود، Server Component درباره‌ی <em>اینکه چه کدی منتقل می‌شود</em>.</p>
+  </div></details>
+
+  <details class="qa"><summary>چرا وقتی روی لپ‌تاپم سرور بالا می‌آورم، دوستم نمی‌تواند ببیند؟</summary><div class="ans">
+    <p>سه دلیل ممکن، به همین ترتیب چک کنید: <b>۱)</b> سرور روی <span class="en mono-i">127.0.0.1</span> گوش می‌دهد نه <span class="en mono-i">0.0.0.0</span>، پس حتی از همان شبکه هم قابل اتصال نیست (<span class="en mono-i">ss -tlnp</span> نشانش می‌دهد). <b>۲)</b> فایروال سیستم‌عامل پورت را بسته است. <b>۳)</b> اگر دوستتان در شبکه‌ی دیگری است، جدول NAT روتر ردیفی برای این اتصال ورودی ندارد و بسته دور انداخته می‌شود — که همان مبحث اصلی این ارائه است و نیاز به port forwarding یا تونل دارد.</p>
+  </div></details>
+</section>
+
+<section id="khata" class="wrap">
+  <div class="sechead"><span class="secnum">۰۸</span><h2>خطاهای مفهومی رایج</h2></div>
+  <p class="secsub">چهارده جمله که نباید در ارائه گفته شوند، و شکل درستشان. چند تا از این‌ها را می‌توانید عمداً به‌صورت «این را زیاد می‌شنوید، ولی…» در ارائه بیاورید؛ این کار نشان می‌دهد موضوع را فراتر از سطح مستندات خوانده‌اید.</p>
+
+  <div class="grid2" style="margin-top:20px">
+    <div class="myth"><div class="m">NAT امنیت شبکه را تأمین می‌کند.</div><div class="c">NAT مکانیزم امنیتی نیست؛ ناتوانی در مسیریابی بسته‌ی بی‌ردیف است. هر بدافزاری که از داخل اتصال خروجی باز کند، آن را کاملاً دور می‌زند.</div></div>
+    <div class="myth"><div class="m">آدرس‌های <span class="en mono-i">192.168.x.x</span> آدرس‌های نامعتبرند.</div><div class="c">کاملاً معتبرند و طبق RFC 1918 رزرو شده‌اند؛ فقط روترهای اینترنت عمومی آن‌ها را مسیریابی نمی‌کنند. در میلیون‌ها شبکه‌ی خصوصی هم‌زمان استفاده می‌شوند.</div></div>
+    <div class="myth"><div class="m">reverse proxy و load balancer یکی‌اند.</div><div class="c">توزیع بار یکی از کارهای ممکن پروکسی معکوس است. پروکسی معکوس با یک سرور پشتش، هیچ باری توزیع نمی‌کند و همچنان پروکسی معکوس است.</div></div>
+    <div class="myth"><div class="m">پروکسی همان VPN است.</div><div class="c">پروکسی در سطح یک پروتکل یا اپلیکیشن کار می‌کند؛ VPN یک واسط شبکه‌ی مجازی می‌سازد و کل ترافیک لایه‌ی ۳ سیستم را تونل می‌کند.</div></div>
+    <div class="myth"><div class="m">SSR همیشه سریع‌تر است.</div><div class="c">FCP و LCP بهتر، TTFB بدتر، INP بدون تغییر، و در ناوبری‌های بعدی کندتر. «سریع‌تر» بدون نام بردن معیار بی‌معناست.</div></div>
+    <div class="myth"><div class="m">با SSR دیگر به جاوااسکریپت نیازی نیست.</div><div class="c">برای تعامل، همان حجم جاوااسکریپت لازم است تا hydration انجام شود. SSR فقط لحظه‌ی دیده شدن محتوا را جلو می‌اندازد.</div></div>
+    <div class="myth"><div class="m">CSR یعنی گوگل صفحه را نمی‌بیند.</div><div class="c">Googlebot جاوااسکریپت را اجرا می‌کند، ولی با تأخیر و صف. مشکل قطعی جای دیگری است: خزنده‌های شبکه‌های اجتماعی و پیام‌رسان‌ها جاوااسکریپت اجرا نمی‌کنند و پیش‌نمایش لینک خالی می‌ماند.</div></div>
+    <div class="myth"><div class="m">hydration یعنی React دوباره همه‌چیز را رندر می‌کند و DOM را دور می‌ریزد.</div><div class="c">در حالت عادی React گره‌های موجود را نگه می‌دارد و فقط رویدادها را وصل می‌کند. دور ریختن و ساختن دوباره فقط در صورت mismatch اتفاق می‌افتد و یک باگ است نه رفتار عادی.</div></div>
+    <div class="myth"><div class="m">در Nginx، بلوک‌های <span class="en mono-i">location</span> از بالا به پایین بررسی می‌شوند و اولین تطبیق برنده است.</div><div class="c">ترتیب نوشتن فقط برای عبارات منظم اهمیت دارد. برای پیشوندها، <b>طولانی‌ترین</b> تطبیق برنده است، و <span class="en mono-i">=</span> بر همه مقدم است.</div></div>
+    <div class="myth"><div class="m">اسلش انتهایی در <span class="en mono-i">proxy_pass</span> فرقی نمی‌کند.</div><div class="c">با اسلش، پیشوند <span class="en mono-i">location</span> از مسیر حذف می‌شود؛ بدون اسلش، مسیر دست‌نخورده منتقل می‌شود. شایع‌ترین دلیل خطای ۴۰۴ پشت پروکسی.</div></div>
+    <div class="myth"><div class="m"><span class="en mono-i">X-Forwarded-For</span> یعنی IP واقعی کاربر.</div><div class="c">یعنی آنچه یک پروکسی <em>ادعا کرده</em>. بدون بازنویسی در پروکسی یا تعریف <span class="en mono-i">set_real_ip_from</span>، کاملاً قابل جعل است.</div></div>
+    <div class="myth"><div class="m">TTFB مهم‌ترین معیار سرعت است.</div><div class="c">TTFB معیار پشتیبان است. آنچه گوگل به‌عنوان Core Web Vitals می‌سنجد LCP و INP و CLS است؛ کاربر هم لحظه‌ی دیدن محتوا را حس می‌کند نه اولین بایت را.</div></div>
+    <div class="myth"><div class="m">هر اتصال ورودی نیاز به port forwarding دارد.</div><div class="c">فقط اتصال‌هایی که <b>از بیرون شروع می‌شوند</b>. پاسخ یک اتصال خروجی، ردیف خودش را در جدول دارد و بدون هیچ تنظیمی برمی‌گردد.</div></div>
+    <div class="myth"><div class="m">Nginx چون تک‌نخی است، از CPU چندهسته‌ای استفاده نمی‌کند.</div><div class="c">هر <b>worker</b> تک‌نخی است، ولی <span class="en mono-i">worker_processes auto</span> به ازای هر هسته یک worker می‌سازد. تک‌نخی بودن یعنی بدون قفل و بدون context switch، نه بدون موازی‌سازی.</div></div>
+  </div>
+</section>
+
+<section id="manabe" class="wrap">
+  <div class="sechead"><span class="secnum">۰۹</span><h2>منابع</h2></div>
+  <p class="secsub">به‌ترتیب اولویت مطالعه. اگر وقت محدود است، سه مورد اول هر دسته کافی است. در اسلاید پایانی فقط چهار تا پنج مورد بیاورید، نه همه را.</p>
+
+  <h3>Nginx</h3>
+  <ul class="src">
+    <li><span class="lbl">شروع</span><a href="https://nginx.org/en/docs/beginners_guide.html">nginx.org/en/docs/beginners_guide.html</a> — کوتاه‌ترین راه برای فهمیدن ساختار کانفیگ</li>
+    <li><span class="lbl">مرجع</span><a href="https://nginx.org/en/docs/http/ngx_http_core_module.html">ngx_http_core_module</a> — ترتیب دقیق تطبیق <span class="en mono-i">server_name</span> و <span class="en mono-i">location</span> اینجاست</li>
+    <li><span class="lbl">مرجع</span><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html">ngx_http_proxy_module</a> — رفتار <span class="en mono-i">proxy_pass</span> و اسلش انتهایی</li>
+    <li><span class="lbl">معماری</span><a href="https://nginx.org/en/docs/events.html">nginx.org/en/docs/events.html</a> و <a href="https://aosabook.org/en/v2/nginx.html">فصل Nginx در کتاب The Architecture of Open Source Applications</a></li>
+    <li><span class="lbl">تاریخچه</span><a href="http://www.kegel.com/c10k.html">صفحه‌ی اصلی C10K نوشته‌ی Dan Kegel</a> — متن ۱۹۹۹ که مسئله را تعریف کرد</li>
+    <li><span class="lbl">اخبار</span><a href="https://nginx.org/en/CHANGES">CHANGES</a> — نسخه‌ی پایدار هنگام نوشتن این راهنما ۱٫۳۰٫۵ است</li>
+  </ul>
+
+  <h3>Next.js و React</h3>
+  <ul class="src">
+    <li><span class="lbl">مرجع</span><a href="https://nextjs.org/docs/app/getting-started/partial-prerendering">Next.js — Partial Prerendering</a> و <a href="https://nextjs.org/docs/app/getting-started/server-and-client-components">Server and Client Components</a></li>
+    <li><span class="lbl">مرجع</span><a href="https://nextjs.org/docs/app/api-reference/functions/fetch">رفتار کش در <span class="en mono-i">fetch</span></a> — تفاوت <span class="en mono-i">no-store</span> و <span class="en mono-i">revalidate</span></li>
+    <li><span class="lbl">اعلان</span><a href="https://nextjs.org/blog/next-16">Next.js 16</a> — معرفی Cache Components و پایدار شدن Turbopack</li>
+    <li><span class="lbl">React</span><a href="https://react.dev/reference/react-dom/server/renderToPipeableStream">renderToPipeableStream</a> و <a href="https://react.dev/reference/react-dom/client/hydrateRoot">hydrateRoot</a> — بخش hydration mismatch را حتماً بخوانید</li>
+    <li><span class="lbl">استقرار</span><a href="https://nextjs.org/docs/app/getting-started/deploying">Deploying</a> — گزینه‌ی <span class="en mono-i">output: 'standalone'</span> برای اجرا پشت Nginx</li>
+  </ul>
+
+  <h3>کارایی و معیارها</h3>
+  <ul class="src">
+    <li><span class="lbl">مرجع</span><a href="https://web.dev/articles/vitals">web.dev/articles/vitals</a> — تعریف رسمی Core Web Vitals و آستانه‌ها</li>
+    <li><span class="lbl">عمیق</span><a href="https://web.dev/articles/inp">INP</a>، <a href="https://web.dev/articles/lcp">LCP</a>، <a href="https://web.dev/articles/ttfb">TTFB</a></li>
+    <li><span class="lbl">مرورگر</span><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path">MDN — Critical rendering path</a> — مبنای اسلاید ۲۹</li>
+    <li><span class="lbl">سئو</span><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics">Google — JavaScript SEO Basics</a> — توضیح رسمی دو مرحله‌ای بودن خزش</li>
+  </ul>
+
+  <h3>RFCها</h3>
+  <ul class="src">
+    <li><span class="lbl">NAT</span><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</a> بازه‌های خصوصی · <a href="https://www.rfc-editor.org/rfc/rfc2663">RFC 2663</a> اصطلاح‌شناسی · <a href="https://www.rfc-editor.org/rfc/rfc3022">RFC 3022</a> NAT سنتی و NAPT</li>
+    <li><span class="lbl">NAT</span><a href="https://www.rfc-editor.org/rfc/rfc4787">RFC 4787</a> رفتار لازم برای UDP · <a href="https://www.rfc-editor.org/rfc/rfc6598">RFC 6598</a> بازه‌ی CGNAT · <a href="https://www.rfc-editor.org/rfc/rfc4864">RFC 4864</a> چرا IPv6 به NAT نیاز ندارد</li>
+    <li><span class="lbl">عبور</span><a href="https://www.rfc-editor.org/rfc/rfc6887">RFC 6887</a> پروتکل PCP · <a href="https://www.rfc-editor.org/rfc/rfc8489">RFC 8489</a> STUN</li>
+    <li><span class="lbl">HTTP</span><a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110</a> معناشناسی · <a href="https://www.rfc-editor.org/rfc/rfc9111">RFC 9111</a> کش · <a href="https://www.rfc-editor.org/rfc/rfc7239">RFC 7239</a> هدر Forwarded</li>
+    <li><span class="lbl">TLS</span><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a> TLS 1.3 · <a href="https://www.rfc-editor.org/rfc/rfc6066">RFC 6066</a> افزونه‌ها، از جمله SNI</li>
+  </ul>
+
+  <div class="note ok" style="margin-top:28px">
+    <span class="nt">چک‌لیست نهایی — یک هفته قبل</span>
+    <ul style="margin:0">
+      <li>دست‌کم <b>دو بار کامل</b> با تایمر تمرین کنید؛ بار دوم با نسخه‌ی ۶۰ دقیقه‌ای.</li>
+      <li>جمله‌های گذار را حفظ کنید. اگر هر دو نفر همان جمله را بگویند، ارائه یک صدا پیدا می‌کند.</li>
+      <li>تصمیم بگیرید در تعویض ارائه‌دهنده دقیقاً چه کسی چه چیزی می‌گوید — سکوت ده‌ثانیه‌ای وسط ارائه گران تمام می‌شود.</li>
+      <li>سه پرسش از بخش ۷ را انتخاب کنید و پاسخشان را حفظ کنید؛ احتمال پرسیده شدنشان بالاست.</li>
+      <li>کل دمو را یک‌بار با اینترنت قطع اجرا کنید و اسکرین‌شات هر خروجی کلیدی را داخل اسلاید بگذارید.</li>
+      <li>فایل ارائه را روی <b>دو</b> حافظه‌ی جداگانه و یک فضای ابری بگذارید، به‌علاوه‌ی یک نسخه‌ی PDF که در هر کامپیوتری باز شود.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="wrap foot">
+  <p style="margin:0">راهنمای آماده‌سازی ارائه — درس طراحی زبان‌های برنامه‌نویسی، دانشگاه صنعتی نوشیروانی بابل. موضوع‌های ۲۵۱، ۲۱۴، ۲۱۳، ۷۱ و ۷۲.</p>
+  <p style="margin:6px 0 0" class="dim">اعداد نسخه‌ها در تاریخ نگارش: nginx پایدار ۱٫۳۰٫۵، Next.js نسخه‌ی ۱۶٫۳. آدرس‌های نمونه از بازه‌های مستندسازی RFC 5737 و RFC 1918 انتخاب شده‌اند.</p>
+</footer>
+
+</body></html>
