@@ -15,3 +15,6 @@
   - فایل [`report_40130112106.pdf`](hw2_40130112106/report_40130112106.pdf): گزارش نهایی
   - فایل [`routing-lab-report.docx`](hw2_40130112106/routing-lab-report.docx): نسخه‌ی Word قابل ویرایش گزارش
   - فایل [`main.pkt`](hw2_40130112106/main.pkt): پروژه‌ی Packet Tracer
+- پوشه‌ی [`hw4_40130112106`](hw4_40130112106/): تمرین چهارم، مسیریابی ایستا با چهار روتر
+  - فایل [`report_40130112106.pdf`](hw4_40130112106/report_40130112106.pdf): گزارش نهایی
+  - فایل [`static-routing-report.docx`](hw4_40130112106/static-routing-report.docx): نسخه‌ی Word قابل ویرایش گزارش
